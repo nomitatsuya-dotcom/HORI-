@@ -59,14 +59,14 @@ h2{font-size:18px;margin-bottom:8px;color:#ffe7a8}
 <div id="hud"><div id="itemName"></div><div id="hearts"></div><div id="hotbar"></div></div>
 <div id="hand"></div>
 <div id="clock"></div>
-<div id="tip">E：持ち物・クラフト ／ Z：発掘図鑑 ／ Q：妖怪メモ ／ M：音</div>
+<div id="tip">E：クラフト ／ R：文明 ／ T：地図 ／ Z：図鑑 ／ Q：妖怪 ／ M：音</div>
 <div id="toast"></div>
 <div id="hurt"></div>
 <div id="flash"></div>
 
 <div id="title" class="overlay"><div class="panel" style="text-align:center;max-width:580px">
 <h1>掘めしクラフト</h1>
-<p style="margin:10px 0 4px;color:#f3d9b0">掘って、作って、和ごはんで回復。武器はハンガー。<br>天気しだいで妖怪たちの強さが変わる。<br>神社でおみくじ、村の民家、遠くに富士山。</p>
+<p style="margin:10px 0 4px;color:#5a4636">文明が消えて、数千年。<br>原始の森で目を覚ましたあなたは、石と木から文明を取りもどす。<br>石器 → 土器と火 → 鉄 → 化学 → 電気 → そして考える機械へ。</p>
 <div class="ctrl" style="justify-content:center">
 <b>iPad</b><span>左スティックで移動・画面をなぞって視点・右下のボタンで掘る／使う／ジャンプ</span>
 <b>WASD</b><span>移動（Shiftでダッシュ）</span>
@@ -75,7 +75,8 @@ h2{font-size:18px;margin-bottom:8px;color:#ffe7a8}
 <b>クリック長押し</b><span>掘る ／ 敵を叩く</span>
 <b>右クリック or F</b><span>置く・食べる・使う（2本指クリック・Ctrl+クリックも可）</span>
 <b>1〜9・ホイール</b><span>持ち替え</span>
-<b>E ／ Z ／ Q ／ M</b><span>クラフト ／ 発掘図鑑 ／ 妖怪メモ ／ 音オンオフ</span>
+<b>E ／ R ／ T</b><span>クラフト ／ 文明ロードマップ ／ 地図（ミニマップをタップでも）</span>
+<b>Z ／ Q ／ M</b><span>発掘図鑑 ／ 妖怪メモ ／ 音オンオフ</span>
 </div>
 <div><button class="btn" id="newGame">はじめから</button><button class="btn sub hidden" id="contGame">つづきから</button></div>
 <p style="font-size:12px;opacity:.7;margin-top:10px">セーブはこのブラウザに自動保存されます（前のバージョンのセーブは使えません）</p>
@@ -181,7 +182,7 @@ body.touch #tAtk,body.touch #tJump{right:calc(28px + env(safe-area-inset-right))
 <div class="tb" id="tAtk"><b>⛏</b>掘る・叩く</div>
 <div class="tb" id="tUse"><b>✋</b>使う</div>
 <div class="tb" id="tJump"><b>⤒</b>ジャンプ</div>
-<div id="tmenu"><div class="tb" id="tInv"><b>🎒</b>持ち物</div><div class="tb" id="tZukan"><b>📖</b>図鑑</div><div class="tb" id="tYokai"><b>👹</b>妖怪</div><div class="tb" id="tSound"><b>🔊</b>音</div><div class="tb" id="tPause"><b>⏸</b>休む</div></div>
+<div id="tmenu"><div class="tb" id="tInv"><b>🎒</b>持ち物</div><div class="tb" id="tRoad"><b>🗺</b>文明</div><div class="tb" id="tZukan"><b>📖</b>図鑑</div><div class="tb" id="tYokai"><b>👹</b>妖怪</div><div class="tb" id="tSound"><b>🔊</b>音</div><div class="tb" id="tPause"><b>⏸</b>休む</div></div>
 </div>
 
 <div id="zukan" class="overlay hidden"><div class="panel" style="max-width:640px">
@@ -191,6 +192,20 @@ body.touch #tAtk,body.touch #tJump{right:calc(28px + env(safe-area-inset-right))
 <div style="text-align:center;margin-top:12px"><button class="btn sub" id="closeZukan">閉じる (Z)</button></div>
 </div></div>
 
+<style>
+.era{display:flex;gap:12px;padding:10px;border-radius:8px;background:#e8dcc0;margin-top:8px;border:2px solid transparent}
+.era.done{background:#d3e6c0}.era.now{border-color:#b7282e;background:#fff3de}.era.lock{opacity:.55}
+.era .ee{font-size:34px;line-height:1;flex:none;width:44px;text-align:center}
+.era .en{font-family:"Yuji Syuku",serif;font-size:19px;color:#b7282e}.era .ed{font-size:12px;opacity:.8;margin-bottom:4px}
+.ms{display:inline-flex;gap:4px;align-items:center;background:rgba(255,255,255,.7);border-radius:12px;padding:2px 9px;margin:2px;font-size:13px}
+.ms img{width:18px;height:18px;image-rendering:pixelated}.ms.ok{background:#3f7f2a;color:#fff}
+</style>
+<div id="road" class="overlay hidden"><div class="panel" style="max-width:760px">
+<h2>🗺 文明ロードマップ</h2>
+<p style="font-size:13px;opacity:.85">各時代の道具を全部つくると、次の時代へ進める。最後は水車の電気でパソコンを動かし、Claudeを起動しよう。</p>
+<div id="roadlist"></div>
+<div style="text-align:center;margin-top:12px"><button class="btn sub" id="closeRoad">閉じる (R)</button></div>
+</div></div>
 <div id="yokai" class="overlay hidden"><div class="panel" style="max-width:700px">
 <h2>👹 妖怪メモ ― 天気と妖怪の関係</h2>
 <table class="ytable">
@@ -215,10 +230,27 @@ body.touch #tAtk,body.touch #tJump{right:calc(28px + env(safe-area-inset-right))
 #pcbar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 #pcin{flex:1;min-width:180px;font:16px "Zen Maru Gothic",sans-serif;padding:10px;border-radius:6px;border:2px solid #8a8270;color:#2b1d14;background:#fffdf6}
 .pcb{font:14px "Zen Maru Gothic",sans-serif;padding:8px 12px;border-radius:6px;border:2px solid #6b6455;background:#efe8d6;cursor:pointer;min-height:44px;color:#2b1d14}
-#status{position:fixed;left:12px;top:44px;background:rgba(90,30,120,.85);padding:5px 12px;border-radius:4px;font-size:14px;display:none}
+#status{position:fixed;left:50%;transform:translateX(-50%);top:58px;background:rgba(90,30,120,.85);padding:5px 12px;border-radius:4px;font-size:14px;display:none}
 #bakasu{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(transparent 35%,rgba(150,60,200,.6));animation:bk 2s ease-in-out infinite alternate}
 @keyframes bk{from{filter:hue-rotate(0)}to{filter:hue-rotate(80deg)}}
 </style>
+<style>
+#mini{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(96px + env(safe-area-inset-top));width:140px;height:140px;cursor:pointer;z-index:7;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+body.touch #mini{right:auto;left:calc(12px + env(safe-area-inset-left));top:calc(46px + env(safe-area-inset-top))}
+#compass{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);width:min(380px,60vw);height:28px;background:linear-gradient(90deg,transparent,rgba(30,20,14,.6) 20%,rgba(30,20,14,.6) 80%,transparent);pointer-events:none;overflow:hidden;font-family:"Yuji Syuku",serif}
+#compass span{position:absolute;top:3px;transform:translateX(-50%);font-size:17px;color:#fff;text-shadow:0 0 3px #000}
+#compass span.sub{font-size:12px;top:7px;opacity:.75}
+#compass span.mk{top:2px;font-size:16px}#compass span.mk::after{content:attr(data-d);font-size:10px;color:#ffd54a;margin-left:2px}
+#compass::after{content:"";position:absolute;left:50%;bottom:0;border:6px solid transparent;border-bottom-color:#b7282e;transform:translateX(-50%)}
+#bigmap{width:min(78vmin,576px);height:min(78vmin,576px);image-rendering:pixelated;border:4px solid #8b2e1f;border-radius:6px;display:block;margin:6px auto;background:#3a2d24}
+@media (max-height:500px){#mini{width:96px;height:96px}body.touch #mini{top:calc(58px + env(safe-area-inset-top))}#compass{height:22px}#compass span{font-size:13px}#compass span.sub{font-size:10px;top:5px}}
+</style>
+<canvas id="mini" width="160" height="160"></canvas><div id="compass"></div>
+<div id="map" class="overlay hidden"><div class="panel" style="text-align:center">
+<h2>🗺 地図</h2><canvas id="bigmap" width="576" height="576"></canvas>
+<div id="mapinfo" style="font-size:13px"></div>
+<p style="font-size:12px;opacity:.7">歩いた場所だけが地図に描かれる。⛩＝神社跡　🏚＝遺跡　矢印＝自分</p>
+<button class="btn sub" id="closeMap">閉じる (T)</button></div></div>
 <div id="bakasu"></div><div id="status"></div>
 <div id="pc" class="overlay hidden"><div id="pcbox">
 <div id="pctitle"><span>HORIMESHI-98</span><span>⚡ 水車発電</span></div>
@@ -269,23 +301,23 @@ function vnoise(x,z,s){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi;c
 function fbm(x,z,s){let t=0,amp=1,f=1,n=0;for(let i=0;i<4;i++){t+=vnoise(x*f,z*f,s+i*17)*amp;n+=amp;amp*=.5;f*=2}return t/n}
 
 // ================= Blocks =================
-const B={AIR:0,GRASS:1,DIRT:2,STONE:3,LOG:4,LEAVES:5,SAND:6,PLANKS:7,COAL:8,IRON:9,GOLD:10,TREASURE:11,BENCH:12,FURNACE:13,BEDROCK:14,RICE:15,WHEAT:16,SOY:17,TEA:18,COBBLE:19,BAMBOO:20,TATAMI:21,WATER:22,SAKURA:23,RED:24,LANTERN:25,KAWARA:26,SHIKKUI:27,SHOJI:28,MOMIJI:29,SAISEN:30,COPPER:31,GLASS:32,SUISHA:33,PC:34,DENKYU:35};
+const B={AIR:0,GRASS:1,DIRT:2,STONE:3,LOG:4,LEAVES:5,SAND:6,PLANKS:7,COAL:8,IRON:9,GOLD:10,TREASURE:11,BENCH:12,FURNACE:13,BEDROCK:14,RICE:15,WHEAT:16,SOY:17,TEA:18,COBBLE:19,BAMBOO:20,TATAMI:21,WATER:22,SAKURA:23,RED:24,LANTERN:25,KAWARA:26,SHIKKUI:27,SHOJI:28,MOMIJI:29,SAISEN:30,COPPER:31,GLASS:32,SUISHA:33,PC:34,DENKYU:35,GRAVEL:36,CLAY:37,MOSS:38,HERB:39,CAMPFIRE:40,SNOW:41};
 const BD=[];
 function bd(id,o){BD[id]=Object.assign({solid:true,opaque:true,cross:false,hard:1,tool:null,tier:0,drop:null,tiles:[0,0,0],front:null,group:0},o)}
 const r=Math.random;
 bd(B.AIR,{solid:false,opaque:false,hard:0});
-bd(B.GRASS,{tiles:[0,2,1],hard:.7,tool:'shovel',drop:()=>'dirt'});
-bd(B.DIRT,{tiles:[2,2,2],hard:.6,tool:'shovel',drop:()=>'dirt'});
+bd(B.GRASS,{tiles:[0,2,1],hard:.7,tool:'shovel',drop:()=>['dirt',r()<.12?'pebble':null]});
+bd(B.DIRT,{tiles:[2,2,2],hard:.6,tool:'shovel',drop:()=>['dirt',r()<.12?'pebble':null]});
 bd(B.STONE,{tiles:[3,3,3],hard:3.5,tool:'pick',tier:1,drop:()=>'cobble'});
-bd(B.LOG,{tiles:[5,5,4],hard:2,drop:()=>'log'});
-bd(B.LEAVES,{tiles:[6,6,6],opaque:false,hard:.3,drop:()=>r()<.12?'stick':null});
+bd(B.LOG,{tiles:[5,5,4],hard:2,tool:'axe',drop:()=>'log'});
+bd(B.LEAVES,{tiles:[6,6,6],opaque:false,hard:.3,drop:()=>[r()<.15?'stick':null,r()<.22?'vine':null]});
 bd(B.SAND,{tiles:[7,7,7],hard:.6,tool:'shovel',drop:()=>['sand',r()<.4?'salt':null]});
-bd(B.PLANKS,{tiles:[8,8,8],hard:1.5,drop:()=>'planks'});
+bd(B.PLANKS,{tiles:[8,8,8],hard:1.5,tool:'axe',drop:()=>'planks'});
 bd(B.COAL,{tiles:[9,9,9],hard:4,tool:'pick',tier:1,drop:()=>'coal'});
 bd(B.IRON,{tiles:[10,10,10],hard:5,tool:'pick',tier:2,drop:()=>'iron_ore'});
 bd(B.GOLD,{tiles:[11,11,11],hard:6,tool:'pick',tier:3,drop:()=>'gold_ore'});
 bd(B.TREASURE,{tiles:[12,12,12],hard:1.8,tool:'shovel',drop:'RELIC'});
-bd(B.BENCH,{tiles:[13,8,14],hard:2,drop:()=>'bench'});
+bd(B.BENCH,{tiles:[13,8,14],hard:2,tool:'axe',drop:()=>'bench'});
 bd(B.FURNACE,{tiles:[22,22,16],front:15,hard:3.5,tool:'pick',tier:1,drop:()=>'furnace'});
 bd(B.BEDROCK,{tiles:[17,17,17],hard:Infinity});
 bd(B.RICE,{cross:true,solid:false,opaque:false,tiles:[18,18,18],hard:.05,drop:()=>['rice','rice']});
@@ -293,7 +325,7 @@ bd(B.WHEAT,{cross:true,solid:false,opaque:false,tiles:[19,19,19],hard:.05,drop:(
 bd(B.SOY,{cross:true,solid:false,opaque:false,tiles:[20,20,20],hard:.05,drop:()=>['soy','soy']});
 bd(B.TEA,{cross:true,solid:false,opaque:false,tiles:[21,21,21],hard:.05,drop:()=>['tea','tea']});
 bd(B.COBBLE,{tiles:[22,22,22],hard:3.5,tool:'pick',tier:1,drop:()=>'cobble'});
-bd(B.BAMBOO,{tiles:[24,24,23],hard:.5,drop:()=>'bamboo'});
+bd(B.BAMBOO,{tiles:[24,24,23],hard:.5,tool:'axe',drop:()=>'bamboo'});
 bd(B.TATAMI,{tiles:[25,25,26],hard:.8,drop:()=>'tatami'});
 bd(B.WATER,{solid:false,opaque:false,tiles:[28,28,28],hard:Infinity,group:2});
 bd(B.SAKURA,{tiles:[27,27,27],opaque:false,hard:.3,drop:()=>r()<.35?'sakura_leaf':(r()<.1?'stick':null)});
@@ -309,11 +341,17 @@ bd(B.GLASS,{tiles:[39,39,39],opaque:false,hard:.4,drop:()=>'glass'});
 bd(B.SUISHA,{tiles:[8,8,40],hard:2,drop:()=>'suisha'});
 bd(B.PC,{tiles:[41,41,42],front:43,group:3,hard:2,drop:()=>'pc'});
 bd(B.DENKYU,{tiles:[44,44,44],opaque:false,group:3,hard:.3,drop:()=>'denkyu'});
-BD.forEach(d=>{if(d.cross)d.group=1});
+bd(B.GRAVEL,{tiles:[45,45,45],hard:.6,tool:'shovel',drop:()=>['pebble',r()<.6?'pebble':null]});
+bd(B.CLAY,{tiles:[46,46,46],hard:.6,tool:'shovel',drop:()=>['clay','clay']});
+bd(B.MOSS,{tiles:[47,47,47],hard:3,tool:'pick',tier:1,drop:()=>'cobble'});
+bd(B.HERB,{cross:true,solid:false,opaque:false,tiles:[48,48,48],hard:.05,drop:()=>['herb','herb']});
+bd(B.CAMPFIRE,{cross:true,solid:false,opaque:false,tiles:[49,49,49],hard:.3,drop:()=>'campfire'});
+bd(B.SNOW,{tiles:[50,2,51],hard:.6,tool:'shovel',drop:()=>null});
+BD.forEach(d=>{if(d.cross)d.group=1});BD[B.CAMPFIRE].group=3;
 const OPAQ=BD.map(d=>d.opaque), SOLID=BD.map(d=>d.solid);
 
 // ================= Texture atlas =================
-const TS=16,NT=48;
+const TS=16,NT=52;
 const atlas=document.createElement('canvas');atlas.width=TS*NT;atlas.height=TS;
 const ac=atlas.getContext('2d');
 const trng=mulberry32(4242);
@@ -375,6 +413,13 @@ for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){const d=Math.hypot(x-7.5,y-7.5),an=Ma
 fillN(41,'#d8d0b8',.05);for(let x=3;x<13;x+=2)for(let y=4;y<12;y++)px(41,x,y,'#b0a890');
 fillN(42,'#d8d0b8',.05);for(let y=3;y<13;y+=2)for(let x=3;x<13;x++)px(42,x,y,'#b8b098');
 for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){let c='#d8d0b8';if(x>=2&&x<=13&&y>=2&&y<=11)c=(y%3===1&&x>3&&x<5+((y*5)%8))?'#7ef08a':'#0b2a14';if(y>=13&&x>=6&&x<=9)c='#8a8270';px(43,x,y,c)}px(43,11,4,'#ff9a6a');px(43,12,4,'#ff9a6a');px(43,11,5,'#ff9a6a');
+fillN(45,'#8f8a84',.35);spots(45,'#6a655f',8,3);spots(45,'#b5b0a8',6,2);
+fillN(46,'#9aa6b4',.1);for(let x=0;x<TS;x++){px(46,x,5,'#8a96a4');px(46,x,11,'#8a96a4')}
+cobble(47);spots(47,'#5a8a3a',9,4);spots(47,'#78a84a',5,3);
+ac.clearRect(48*TS,0,TS,TS);for(let s2=0;s2<4;s2++){const bx=3+s2*3;for(let y=15;y>6+s2%2*2;y--)px(48,bx,y,'#3f7f2a');px(48,bx-1,9+s2,'#5fae3a');px(48,bx+1,10+s2%2,'#5fae3a');px(48,bx-1,8+s2,'#5fae3a')}for(const[x,y]of[[3,7],[9,6],[6,8],[12,7]]){px(48,x,y,'#ffffff');px(48,x+1,y,'#f6f0a0')}
+ac.clearRect(49*TS,0,TS,TS);for(let x=2;x<14;x++){px(49,x,14,'#6b4a2b');px(49,x,13,(x%3)?'#8a5a32':'#4a3220')}for(let y=4;y<13;y++){const w=Math.floor((y-3)*.6);for(let x=8-w;x<=8+w;x++)px(49,x,y,(Math.abs(x-8)<w-1&&y>7)?'#ffe060':'#ff8a20')}
+fillN(50,'#f4f8fb',.05);
+fillN(51,'#8a5a32',.3);for(let x=0;x<TS;x++){const d=3+(trng()*3|0);for(let y=0;y<d;y++)px(51,x,y,sh('#f4f8fb',1-(trng()*.05)))}
 ac.clearRect(44*TS,0,TS,TS);for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){const d=Math.hypot(x-7.5,y-6);if(d<5)px(44,x,y,d<2?'#ffcc40':'#fff6c0');if(y>=11&&y<=14&&x>=5&&x<=10)px(44,x,y,y%2?'#888':'#aaa')}
 const tileURL={};
 function tileIcon(t){if(tileURL[t])return tileURL[t];const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(atlas,t*TS,0,TS,TS,0,0,32,32);return tileURL[t]=c.toDataURL()}
@@ -391,6 +436,7 @@ function drawIcon(kind,col){
   else if(kind==='pole'){stroke(()=>{g.moveTo(3,29);g.lineTo(29,3)},3,'#7cbf4a');for(let i=1;i<5;i++){g.fillStyle='#3e6b22';g.fillRect(3+i*5.2-1,29-i*5.2-1,3,3)}g.beginPath();g.arc(27,5,3,0,7);g.fillStyle=col;g.fill()}
   else if(kind==='teru'){g.beginPath();g.moveTo(16,14);g.lineTo(7,29);g.quadraticCurveTo(16,25,25,29);g.closePath();g.fillStyle='#fff';g.fill();g.strokeStyle='#1a1a1a';g.lineWidth=1.5;g.stroke();g.beginPath();g.arc(16,10,7,0,7);g.fillStyle='#fff';g.fill();g.stroke();g.fillStyle='#1a1a1a';g.fillRect(12,9,2,2);g.fillRect(18,9,2,2);g.beginPath();g.arc(16,12,2.5,.2,2.9);g.stroke();g.strokeStyle='#d63a24';g.lineWidth=2;g.beginPath();g.moveTo(10,16);g.lineTo(22,16);g.stroke()}
   else if(kind==='washi'){g.fillStyle='#f6efdc';g.fillRect(6,5,20,23);g.strokeStyle='#1a1a1a';g.lineWidth=1.5;g.strokeRect(6,5,20,23);g.strokeStyle='#d9ccaa';for(let i=0;i<6;i++){g.beginPath();g.moveTo(8+i*3,7);g.lineTo(10+i*3,26);g.stroke()}}
+  else if(kind==='axe'){stroke(()=>{g.moveTo(8,29);g.lineTo(19,7)},3,'#8a5a32');g.beginPath();g.moveTo(16,5);g.lineTo(27,7);g.lineTo(26,15);g.lineTo(18,12);g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#1a1a1a';g.lineWidth=1.5;g.stroke();stroke(()=>{g.moveTo(15,11);g.lineTo(20,9)},2,'#6b8a3a')}
   else if(kind==='wire'){for(let i=0;i<4;i++){g.beginPath();g.ellipse(16,9+i*5,9,3.5,0,0,7);g.strokeStyle='#1a1a1a';g.lineWidth=4;g.stroke();g.strokeStyle='#e08a4a';g.lineWidth=2;g.stroke()}}
   else if(kind==='chip'){g.fillStyle='#c9c9c9';for(let i=0;i<4;i++){g.fillRect(4,10+i*4,4,2);g.fillRect(24,10+i*4,4,2);g.fillRect(10+i*4,4,2,4);g.fillRect(10+i*4,24,2,4)}g.fillStyle='#1d1d1d';g.fillRect(8,8,16,16);g.fillStyle='#d8a020';g.fillRect(13,13,6,6)}
   else if(kind==='katana'){stroke(()=>{g.moveTo(13,20);g.quadraticCurveTo(23,13,29,3)},2.5,'#e8eef2');stroke(()=>{g.moveTo(4,29);g.lineTo(10,23)},4,'#3a2a5a');g.fillStyle='#d8a020';g.beginPath();g.arc(11.5,21.5,3.5,0,7);g.fill();g.strokeStyle='#1a1a1a';g.lineWidth=1;g.stroke()}
@@ -419,7 +465,7 @@ def('shoji',{name:'障子',block:B.SHOJI,tile:34,desc:'和室の窓に'});
 def('saisen',{name:'賽銭箱',block:B.SAISEN,tile:37,desc:'右クリックでお参り＆おみくじ（1日1回）'});
 def('momiji',{name:'もみじ',emoji:'🍁'});
 def('iron_ore',{name:'鉄鉱石',tile:10});def('gold_ore',{name:'金鉱石',tile:11});
-def('stick',{name:'棒',emoji:'🥢'});def('coal',{name:'石炭',emoji:'⚫'});
+def('stick',{name:'棒',emoji:'🥢'});def('coal',{name:'炭',emoji:'⚫',desc:'燃料。焚き火で原木を焼いても作れる'});
 def('iron',{name:'鉄',img:drawIcon('ingot','#d4dbe0')});def('gold',{name:'金',img:drawIcon('ingot','#f5c542')});
 def('washi',{name:'和紙',img:drawIcon('washi')});
 def('rice',{name:'米',emoji:'🍚'});def('wheat',{name:'麦',emoji:'🌾'});def('soy',{name:'大豆',emoji:'🫘'});def('tea',{name:'茶葉',emoji:'🍃'});
@@ -467,6 +513,15 @@ def('yumi',{name:'和弓',img:drawIcon('yumi'),bow:true,stack:1,desc:'左クリ�
 def('ya',{name:'矢',img:drawIcon('arrow','#f2f2f2')});def('hamaya',{name:'破魔矢',img:drawIcon('arrow','#d63a24'),desc:'威力2倍の縁起物'});
 def('tengu_feather',{name:'天狗の羽',emoji:'🪶'});
 def('omamori',{name:'お守り',emoji:'🧧',desc:'使うと最大体力+2（最大30）'});
+def('pebble',{name:'小石',emoji:'🪨'});def('vine',{name:'つる',emoji:'🌿'});def('clay',{name:'粘土',block:B.CLAY,tile:46});def('herb',{name:'薬草',emoji:'🌱'});
+def('campfire',{name:'焚き火',block:B.CAMPFIRE,tile:49,desc:'近くで土器づくりや料理ができる。夜のあかりにも'});
+def('pot',{name:'土器',emoji:'🏺'});def('ash',{name:'灰',emoji:'🌫️'});
+def('soap',{name:'石鹸',emoji:'🧼',desc:'使うとしばらく体力の回復が早くなる'});
+def('telescope',{name:'望遠鏡',emoji:'🔭',desc:'使うと遠くを拡大して見られる（もう一度で戻る）'});
+def('radio',{name:'ラジオ',emoji:'📻',desc:'使うと天気予報と妖怪情報が聞ける'});
+def('stone_axe',{name:'石斧',img:drawIcon('axe','#8e8e8e'),tool:'axe',mult:3,stack:1,desc:'木・竹を速く切る'});
+Wp('vine_hanger','つるのハンガー',drawIcon('hanger','#6b8a3a'),3,'原始の森の最初の武器');
+F('medicine','薬','💊',12,'苦い…でも効く！');
 F('inari','いなり寿司','🍣',9,'お揚げが甘い！','hue-rotate(-25deg) saturate(1.6)');
 Object.values(ITEMS).forEach(it=>{if(it.tile!=null&&!it.img)it.img=tileIcon(it.tile)});
 
@@ -497,11 +552,26 @@ R('keyboard',1,{iron:1,wire:1,bamboo:2},'bench','tech');R('suisha',1,{planks:6,i
 R('denkyu',2,{glass:1,wire:2},'bench','tech');R('tamahagane',1,{iron:2,coal:2},'furnace','mat');
 R('katana',1,{tamahagane:3,stick:1},'bench','tool');R('yumi',1,{bamboo:3,stick:1,wheat:2},'bench','tool');R('ya',4,{stick:1,bamboo:1},'bench','tool');R('hamaya',4,{stick:1,bamboo:1,tengu_feather:1},'bench','tool');
 R('inari',1,{rice:2,tofu:1,oil:1},'furnace','food');
+R('stone_axe',1,{pebble:3,stick:2,vine:1},null,'tool');R('vine_hanger',1,{stick:2,vine:1},null,'tool');R('campfire',1,{stick:4,pebble:2},null,'block');
+R('pot',1,{clay:3},'fire','mat');R('coal',2,{log:2},'fire','mat');R('ash',2,{planks:1},'fire','mat');
+R('soap',1,{oil:1,ash:2},'fire','tech');R('medicine',1,{herb:3,pot:1},'fire','food');
+R('telescope',1,{glass:2,copper:1},'bench','tech');R('radio',1,{wire:3,iron:1,copper:1},'bench','tech');
 R('bento',1,{onigiri:1,yakizakana:1,tempura:1},'bench','food');
-const ST_NAME={bench:'作業台',furnace:'かまど'};
+const ST_NAME={bench:'作業台',furnace:'かまど',fire:'焚き火'};
+const ERAS=[
+ {n:'石器時代',e:'🪨',d:'原始の森で、石と木とつるから道具を作る',m:['stone_axe','vine_hanger','campfire','bench']},
+ {n:'土器と火の時代',e:'🏺',d:'火をおこし、粘土を焼いて土器を作る',m:['pot','coal','dango','medicine']},
+ {n:'鉄器の時代',e:'⚒️',d:'炉で石を溶かし、鉄をきたえる',m:['stone_pick','furnace','iron','tamahagane']},
+ {n:'化学の時代',e:'⚗️',d:'ガラスと石鹸で、暮らしを科学する',m:['glass','soap','silicon','telescope']},
+ {n:'電気の時代',e:'⚡',d:'水の力で電気を生み、あかりを灯す',m:['wire','suisha','denkyu','radio']},
+ {n:'現代',e:'💻',d:'考える機械をよみがえらせる',m:['chip','keyboard','pc','claude']}];
+let crafted={};
+function eraIndex(){for(let i=0;i<ERAS.length;i++)if(!ERAS[i].m.every(id=>crafted[id]))return i;return ERAS.length}
+function checkEra(before){const now=eraIndex();if(now>before){if(now>=ERAS.length)toast('🏆 文明復活！ すべての時代をクリアした！',true);else toast(`🎉 文明レベルUP！ 「${ERAS[now-1].n}」クリア → 次は「${ERAS[now].n}」`,true);ono('ひらめいた！','#d8a020');sfx('bell')}}
+function renderRoad(){const cur=eraIndex();$('roadlist').innerHTML=ERAS.map((e,i)=>`<div class="era ${i<cur?'done':i>cur?'lock':'now'}"><div class="ee">${e.e}</div><div><div class="en">${i<cur?'✅ ':i===cur?'▶ ':''}${e.n}</div><div class="ed">${e.d}</div><div>${e.m.map(id=>`<span class="ms ${crafted[id]?'ok':''}">${id==='claude'?'✳ Claude起動':icon(id)+' '+ITEMS[id].name}</span>`).join('')}</div></div></div>`).join('')}
 
 // ================= World =================
-const W=96,D=96,H=48,CS=16,NCX=W/CS,NCZ=D/CS,SEA=14;
+const W=192,D=192,H=56,CS=16,NCX=W/CS,NCZ=D/CS,SEA=14;
 const world=new Uint8Array(W*H*D);
 const idx=(x,y,z)=>(y*D+z)*W+x;
 function get(x,y,z){if(x<0||y<0||z<0||x>=W||y>=H||z>=D)return 0;return world[idx(x,y,z)]}
@@ -510,13 +580,16 @@ let diffs={},ORIENT={},seed=1,HOUSES=[],spawn={x:48.5,y:30,z:48.5};
 function generate(sd){
   world.fill(0);ORIENT={};HOUSES=[];const rng=mulberry32(sd);const hm=new Int16Array(W*D);
   for(let z=0;z<D;z++)for(let x=0;x<W;x++){
-    const n=fbm(x/26,z/26,sd),m=fbm(x/60,z/60,sd+99);
-    let h=Math.floor(13+n*15+(m-.5)*10);h=Math.max(6,Math.min(H-14,h));hm[z*W+x]=h;
-    const beach=h<=SEA+1;
-    for(let y=0;y<=h;y++){let b;if(y===0)b=B.BEDROCK;else if(y<h-3)b=B.STONE;else if(y<h)b=beach?B.SAND:B.DIRT;else b=beach?B.SAND:B.GRASS;world[idx(x,y,z)]=b}
+    const n=fbm(x/30,z/30,sd),m=fbm(x/70,z/70,sd+99),mt=fbm(x/50,z/50,sd+200);
+    const mtn=Math.max(0,Math.min(1,(mt-.52)/.2));
+    let h=Math.floor(8+n*18+(m-.5)*16+mtn*mtn*30);h=Math.max(6,Math.min(H-6,h));hm[z*W+x]=h;
+    const beach=h<=SEA+1,rocky=h>=29,snow=h>=36;
+    for(let y=0;y<=h;y++){let b;if(y===0)b=B.BEDROCK;else if(y<h-3)b=B.STONE;else if(y<h)b=beach?B.SAND:rocky?B.STONE:B.DIRT;else b=beach?B.SAND:snow?B.SNOW:rocky?B.STONE:B.GRASS;world[idx(x,y,z)]=b}
+    if(beach&&fbm(x/7,z/7,sd+500)>.6)world[idx(x,h,z)]=B.CLAY;
+    else if(!beach&&!rocky&&fbm(x/6,z/6,sd+600)>.72)world[idx(x,h,z)]=B.GRAVEL;
     for(let y=h+1;y<=SEA;y++)world[idx(x,y,z)]=B.WATER;
   }
-  for(let w=0;w<26;w++){let x=rng()*W,z=rng()*D,y=3+rng()*14,yaw=rng()*6.28,pt=0;const len=50+rng()*60;
+  for(let w=0,NW=Math.round(26*W*D/9216);w<NW;w++){let x=rng()*W,z=rng()*D,y=3+rng()*14,yaw=rng()*6.28,pt=0;const len=50+rng()*60;
     for(let i=0;i<len;i++){yaw+=(rng()-.5)*.6;pt=Math.max(-.5,Math.min(.5,pt+(rng()-.5)*.3));x+=Math.cos(yaw);z+=Math.sin(yaw);y+=pt;const rad=1.2+rng()*1.2;
       for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){if(dx*dx+dy*dy+dz*dz>rad*rad)continue;const bx=x+dx|0,by=y+dy|0,bz=z+dz|0;if(by<1||bx<1||bz<1||bx>=W-1||bz>=D-1||by>=H)continue;
         const hh=hm[bz*W+bx];if(hh<=SEA+1&&by>hh-4)continue;world[idx(bx,by,bz)]=0}}}
@@ -525,25 +598,27 @@ function generate(sd){
     if(b===B.STONE){if(q<.010)vein(x,y,z,B.COAL,4,[B.STONE]);else if(q<.0155&&y<24)vein(x,y,z,B.IRON,3,[B.STONE]);else if(q<.0175&&y<14)vein(x,y,z,B.GOLD,2,[B.STONE]);else if(q<.0215)world[idx(x,y,z)]=B.TREASURE;else if(q<.026&&y<30)vein(x,y,z,B.COPPER,3,[B.STONE])}
     else if(q<.012&&y<hm[z*W+x]-1)world[idx(x,y,z)]=B.TREASURE}
   // find spawn: land near center
-  let sx=W/2,sz=D/2;for(let rad=0;rad<40;rad++){let found=false;for(let a=0;a<16&&!found;a++){const x=Math.round(W/2+Math.cos(a/16*6.28)*rad),z=Math.round(D/2+Math.sin(a/16*6.28)*rad);if(x>8&&z>17&&x<W-8&&z<D-8&&hm[z*W+x]>SEA+1){sx=x;sz=z;found=true}}if(found)break}
+  let sx=W/2,sz=D/2;for(let rad=0;rad<40;rad++){let found=false;for(let a=0;a<16&&!found;a++){const x=Math.round(W/2+Math.cos(a/16*6.28)*rad),z=Math.round(D/2+Math.sin(a/16*6.28)*rad);if(x>8&&z>17&&x<W-8&&z<D-8&&hm[z*W+x]>SEA+1&&hm[z*W+x]<26){sx=x;sz=z;found=true}}if(found)break}
   // surface decoration
   for(let z=2;z<D-2;z++)for(let x=2;x<W-2;x++){const h=hm[z*W+x];if(world[idx(x,h,z)]!==B.GRASS||get(x,h+1,z)!==0)continue;
     if(Math.abs(x-sx)<7&&z>sz-16&&z<sz+5)continue;
-    const q=rng();const bamb=fbm(x/18,z/18,sd+55)>.6;const sak=fbm(x/22,z/22,sd+77)>.58,mom=fbm(x/22,z/22,sd+33)>.62;
+    const q=rng(),qt=rng();const bamb=fbm(x/18,z/18,sd+55)>.62;const sak=fbm(x/22,z/22,sd+77)>.6,mom=fbm(x/22,z/22,sd+33)>.63,fo=fbm(x/40,z/40,sd+311)>.5;
     if(bamb){if(q<.14){const th=4+(rng()*4|0);for(let i=1;i<=th;i++)world[idx(x,h+i,z)]=B.BAMBOO}continue}
-    if(q<(sak||mom?.04:.018)&&x>3&&z>3&&x<W-4&&z<D-4){const th=4+(rng()*3|0);const q2=rng();const lb=sak?B.SAKURA:mom?B.MOMIJI:q2<.12?B.SAKURA:q2<.24?B.MOMIJI:B.LEAVES;for(let i=1;i<=th;i++)world[idx(x,h+i,z)]=B.LOG;
-      for(let dy=th-2;dy<=th+1;dy++){const rr=dy>=th?1:2;for(let dz=-rr;dz<=rr;dz++)for(let dx=-rr;dx<=rr;dx++){if(rr===2&&Math.abs(dx)===2&&Math.abs(dz)===2&&rng()<.6)continue;const bx=x+dx,by=h+dy,bz=z+dz;if(get(bx,by,bz)===0&&by<H)world[idx(bx,by,bz)]=lb}}}
-    else if(q<.05)world[idx(x,h+1,z)]=(get(x+1,h,z)===B.WATER||get(x-1,h,z)===B.WATER||get(x,h,z+1)===B.WATER||get(x,h,z-1)===B.WATER||rng()<.7)?B.RICE:B.WHEAT;
-    else if(q<.075)world[idx(x,h+1,z)]=B.WHEAT;else if(q<.095)world[idx(x,h+1,z)]=B.SOY;else if(q<.108)world[idx(x,h+1,z)]=B.TEA;}
+    if(qt<(fo?.075:(sak||mom)?.04:.014)&&x>4&&z>4&&x<W-5&&z<D-5){const big=fo&&rng()<.12;const th=big?8+(rng()*4|0):4+(rng()*3|0);const q2=rng();
+      const lb=sak?B.SAKURA:mom?B.MOMIJI:q2<.08?B.SAKURA:q2<.16?B.MOMIJI:B.LEAVES;
+      for(let i=1;i<=th&&h+i<H;i++)world[idx(x,h+i,z)]=B.LOG;const R0=big?3:2;
+      for(let dy=th-(big?4:2);dy<=th+1;dy++){const rr=dy>=th?R0-1:R0;for(let dz=-rr;dz<=rr;dz++)for(let dx=-rr;dx<=rr;dx++){if(Math.abs(dx)===rr&&Math.abs(dz)===rr&&rng()<.6)continue;const bx=x+dx,by=h+dy,bz=z+dz;if(by<H&&get(bx,by,bz)===0)world[idx(bx,by,bz)]=lb}}continue}
+    if(q<.035)world[idx(x,h+1,z)]=(get(x+1,h,z)===B.WATER||get(x-1,h,z)===B.WATER||get(x,h,z+1)===B.WATER||get(x,h,z-1)===B.WATER||rng()<.7)?B.RICE:B.WHEAT;
+    else if(q<.055)world[idx(x,h+1,z)]=B.WHEAT;else if(q<.072)world[idx(x,h+1,z)]=B.SOY;else if(q<.082)world[idx(x,h+1,z)]=B.TEA;else if(q<(fo?.11:.09))world[idx(x,h+1,z)]=B.HERB;}
   // shrine at spawn
   const gy=hm[sz*W+sx];
   for(let z=sz-14;z<=sz+3;z++)for(let x=sx-5;x<=sx+5;x++){for(let y=1;y<=gy;y++){const b=world[idx(x,y,z)];if(!b||b===B.WATER)world[idx(x,y,z)]=y===gy?B.GRASS:B.DIRT}world[idx(x,gy,z)]=B.GRASS;for(let y=gy+1;y<H;y++)world[idx(x,y,z)]=0}
-  for(let z=sz-8;z<=sz+1;z++)world[idx(sx,gy,z)]=B.COBBLE;
+  for(let z=sz-8;z<=sz+1;z++)world[idx(sx,gy,z)]=rng()<.5?B.MOSS:B.COBBLE;
   const tz=sz-5;
   for(const px_ of [sx-2,sx+2])for(let y=gy+1;y<=gy+4;y++)world[idx(px_,y,tz)]=B.RED;
   for(let x=sx-2;x<=sx+2;x++)world[idx(x,gy+4,tz)]=B.RED;
   for(let x=sx-3;x<=sx+3;x++)world[idx(x,gy+5,tz)]=B.RED;
-  for(const lx of [sx-3,sx+3]){world[idx(lx,gy+1,sz-2)]=B.COBBLE;world[idx(lx,gy+2,sz-2)]=B.LANTERN;world[idx(lx,gy+3,sz-2)]=B.COBBLE}
+  for(const lx of [sx-3,sx+3]){world[idx(lx,gy+1,sz-2)]=B.MOSS;world[idx(lx,gy+2,sz-2)]=B.MOSS}
   // haiden (shrine hall)
   const hz=sz-12;
   for(let z=hz;z<=hz+3;z++)for(let x=sx-2;x<=sx+2;x++){world[idx(x,gy,z)]=B.PLANKS;
@@ -552,12 +627,12 @@ function generate(sd){
   for(let z=hz-1;z<=hz+4;z++)for(let x=sx-3;x<=sx+3;x++)world[idx(x,gy+4,z)]=B.KAWARA;
   for(let z=hz;z<=hz+3;z++)for(let x=sx-2;x<=sx+2;x++)world[idx(x,gy+5,z)]=B.KAWARA;
   for(let z=hz+1;z<=hz+2;z++)for(let x=sx-1;x<=sx+1;x++)world[idx(x,gy+6,z)]=B.KAWARA;
-  world[idx(sx,gy+3,hz+4)]=B.LANTERN;world[idx(sx,gy+1,hz+4)]=B.SAISEN;
-  world[idx(sx,gy+1,hz+1)]=B.LANTERN;
+  world[idx(sx,gy+1,hz+4)]=B.SAISEN;
+  for(let z=hz-1;z<=hz+4;z++)for(let x=sx-3;x<=sx+3;x++)if(rng()<.2)world[idx(x,gy+4,z)]=0;
   spawn={x:sx+.5,z:sz+.5,y:gy+1};
   // village houses
   const houses=HOUSES;let tries=0;
-  while(houses.length<4&&tries<600){tries++;const x=4+(rng()*(W-12)|0),z=4+(rng()*(D-12)|0);
+  while(houses.length<8&&tries<2500){tries++;const x=4+(rng()*(W-12)|0),z=4+(rng()*(D-12)|0);
     if(Math.abs(x+3-sx)<12&&z+3>sz-20&&z<sz+8)continue;if(houses.some(h=>Math.abs(h[0]-x)<11&&Math.abs(h[1]-z)<11))continue;
     let mn=99,mx=0,ok=true;for(let dz=0;dz<7;dz++)for(let dx=0;dx<7;dx++){const h=hm[(z+dz)*W+x+dx];if(h<=SEA+1)ok=false;mn=Math.min(mn,h);mx=Math.max(mx,h)}
     if(!ok||mx-mn>2)continue;houses.push([x,z,mx])}
@@ -572,8 +647,10 @@ function generate(sd){
     for(let dz=1;dz<=5;dz++)for(let dx=1;dx<=5;dx++)world[idx(x+dx,g+5,z+dz)]=B.KAWARA;
     for(let dz=2;dz<=4;dz++)for(let dx=2;dx<=4;dx++)world[idx(x+dx,g+6,z+dz)]=B.KAWARA;
     world[idx(x+3,g+7,z+3)]=B.KAWARA;
-    world[idx(x+2,g+1,z+2)]=[B.BENCH,B.FURNACE,B.LANTERN,B.BENCH][i];world[idx(x+4,g+3,z+2)]=B.LANTERN;
-    world[idx(x+3,g+1,z+7)]=B.LANTERN;
+    world[idx(x+3,g,z+3)]=B.TREASURE;
+    for(let dy=0;dy<=7;dy++)for(let dz=0;dz<=6;dz++)for(let dx=0;dx<=6;dx++){const i2=idx(x+dx,g+dy,z+dz),b=world[i2];if(!b)continue;
+      if((b===B.KAWARA||b===B.SHOJI)&&rng()<.38)world[i2]=0;else if(b===B.SHIKKUI){const q=rng();if(q<.25)world[i2]=0;else if(q<.55)world[i2]=B.MOSS}else if(b===B.TATAMI&&rng()<.45)world[i2]=B.DIRT}
+    for(let k=0;k<6;k++){const vx=x+(rng()*7|0),vz=z+(rng()*7|0);for(let y=g+7;y>g;y--){const b=get(vx,y,vz);if(b===B.KAWARA){if(get(vx,y+1,vz)===0)world[idx(vx,y+1,vz)]=B.LEAVES;break}}}
   });
 }
 function surfaceY(x,z){for(let y=H-1;y>0;y--){const q=get(x,y,z);if((SOLID[q]&&q!==B.LEAVES&&q!==B.SAKURA&&q!==B.MOMIJI)||q===B.WATER)return y+1}return 1}
@@ -591,7 +668,7 @@ const tex=new THREE.CanvasTexture(atlas);tex.magFilter=THREE.NearestFilter;tex.m
 const MATS=[new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5}),
   new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5,side:THREE.DoubleSide}),
   new THREE.MeshBasicMaterial({map:tex,vertexColors:true,transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide}),
-  new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5})];
+  new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5,side:THREE.DoubleSide})];
 const sunMesh=new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshBasicMaterial({color:0xfff2a0,fog:false}));
 const moonMesh=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshBasicMaterial({color:0xe6ecff,fog:false}));
 scene.add(sunMesh,moonMesh);
@@ -603,10 +680,10 @@ const fb=new THREE.Mesh(new THREE.CylinderGeometry(16,170,120,40,1),fujiM);fb.po
 const fs=new THREE.Mesh(new THREE.CylinderGeometry(16.3,60,34,40,1),snowM);fs.position.y=103;fuji.add(fs);
 for(let i=0;i<14;i++){const a=i/14*6.28+.2,len=10+Math.random()*16;const g=new THREE.BufferGeometry();const y0=86,r0=16+154*(1-y0/120)-.2,y1=y0-len,r1=16+154*(1-y1/120)+.3;const w=.09+Math.random()*.06;
  g.setAttribute('position',new THREE.Float32BufferAttribute([Math.cos(a-w)*r0,y0,Math.sin(a-w)*r0, Math.cos(a+w)*r0,y0,Math.sin(a+w)*r0, Math.cos(a)*r1,y1,Math.sin(a)*r1],3));const m=new THREE.Mesh(g,snowM);m.userData.snow=1;fuji.add(m)}
-fuji.position.set(W/2-60,-14,-260);scene.add(fuji);
+fuji.position.set(W/2-60,-14,-300);scene.add(fuji);
 // clouds
 const cloudMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85});
-const clouds=[];for(let i=0;i<34;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(6+Math.random()*12,1.6,4+Math.random()*9),cloudMat);c.position.set(-50+Math.random()*(W+100),H+6+Math.random()*3,-50+Math.random()*(D+100));scene.add(c);clouds.push(c)}
+const clouds=[];for(let i=0;i<90;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(6+Math.random()*12,1.6,4+Math.random()*9),cloudMat);c.position.set(-50+Math.random()*(W+100),H+6+Math.random()*3,-50+Math.random()*(D+100));scene.add(c);clouds.push(c)}
 // rain
 const RN=1600;const rainPos=new Float32Array(RN*6);const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
 const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xa8c0e0,transparent:true,opacity:.55}));rain.frustumCulled=false;scene.add(rain);
@@ -657,8 +734,11 @@ function buildChunk(cx,cz){
   const ms=G.map((g,i)=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(g.P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.U,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(g.C,3));geo.setIndex(g.I);const m=new THREE.Mesh(geo,MATS[i]);if(i===2)m.renderOrder=2;scene.add(m);return m});
   chunks[cx*NCZ+cz]=ms;
 }
-function buildAll(){for(let cx=0;cx<NCX;cx++)for(let cz=0;cz<NCZ;cz++)buildChunk(cx,cz)}
-function setBlock(x,y,z,b){if(x<0||y<1||z<0||x>=W||y>=H||z>=D)return;const i=idx(x,y,z);world[i]=b;diffs[i]=b;if(!b||BD[b].front==null)delete ORIENT[i];
+let buildQ=[];
+function clearChunks(){for(const ms of chunks)if(ms)for(const m of ms){scene.remove(m);m.geometry.dispose()}chunks.length=0}
+function queueAll(px,pz){clearChunks();const c0=Math.floor(px/CS),c1=Math.floor(pz/CS);buildQ=[];for(let cx=0;cx<NCX;cx++)for(let cz=0;cz<NCZ;cz++)buildQ.push([cx,cz,(cx-c0)**2+(cz-c1)**2]);buildQ.sort((a,b)=>a[2]-b[2])}
+function processQ(n){while(n-->0&&buildQ.length){const k=buildQ.shift();buildChunk(k[0],k[1])}}
+function setBlock(x,y,z,b){if(x<0||y<1||z<0||x>=W||y>=H||z>=D)return;const i=idx(x,y,z);world[i]=b;diffs[i]=b;if(typeof mapCol==='function')mapCol(x,z);if(!b||BD[b].front==null)delete ORIENT[i];
   const cx=x/CS|0,cz=z/CS|0,set=new Set([cx*NCZ+cz]);
   if(x%CS===0&&cx>0)set.add((cx-1)*NCZ+cz);if(x%CS===CS-1&&cx<NCX-1)set.add((cx+1)*NCZ+cz);
   if(z%CS===0&&cz>0)set.add(cx*NCZ+cz-1);if(z%CS===CS-1&&cz<NCZ-1)set.add(cx*NCZ+cz+1);
@@ -676,7 +756,7 @@ function addItem(id,n=1){const st=ITEMS[id].stack;for(const s of slots){if(n<=0)
   if(n>0)toast('持ち物がいっぱい！');renderHotbar();return n}
 function count(id){return slots.reduce((a,s)=>a+(s&&s.id===id?s.n:0),0)}
 function removeItem(id,n){for(let i=35;i>=0&&n>0;i--){const s=slots[i];if(s&&s.id===id){const k=Math.min(n,s.n);s.n-=k;n-=k;if(!s.n)slots[i]=null}}}
-const held=()=>slots[sel]?ITEMS[slots[sel].id]:null;
+const held=()=>slots[sel]?ITEMS[slots[sel].id]:null;const it0=held;
 
 // ================= UI helpers =================
 function icon(id){const it=ITEMS[id];if(it.img)return`<img src="${it.img}" alt="">`;return`<span style="${it.filter?'filter:'+it.filter:''}">${it.emoji}</span>`}
@@ -886,7 +966,7 @@ addEventListener('mousedown',e=>{if(!active)return;if(e.button===2||(e.button===
 addEventListener('mouseup',e=>{if(e.button===2||e.ctrlKey)mouseR=false;if(e.button===0){mouseL=false;mouseR=false}});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(!active)return;sel=(sel+(e.deltaY>0?1:-1)+9)%9;renderHotbar()},{passive:true});
-const PANEL_KEYS={KeyE:'inv',KeyZ:'zukan',KeyQ:'yokai'};
+const PANEL_KEYS={KeyE:'inv',KeyZ:'zukan',KeyQ:'yokai',KeyR:'road',KeyT:'map'};
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT'){if(e.code==='Escape')closePanel(true);else if(e.key==='Enter'&&!e.isComposing&&e.target.id==='pcin'){pcSend(e.target.value);e.target.value=''}return}
   if(panel==='pc'&&e.code!=='Escape')return;
@@ -902,14 +982,14 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseL=mouseR=fal
 
 // ================= Panels =================
 let cursor=null,tabCat='all';
-function openPanel(n){panel=n;mouseL=mouseR=false;if(document.pointerLockElement)document.exitPointerLock();for(const p of ['inv','zukan','yokai','pc'])$(p).classList.toggle('hidden',n!==p);if(n==='inv')renderInv();if(n==='zukan')renderZukan();setActive()}
-function closePanel(noLock){if(cursor){addItem(cursor.id,cursor.n);cursor=null;$('cursorItem').innerHTML=''}panel=null;for(const p of ['inv','zukan','yokai','pc'])$(p).classList.add('hidden');renderHotbar();if(!noLock)tryLock();setActive()}
+function openPanel(n){panel=n;mouseL=mouseR=false;if(document.pointerLockElement)document.exitPointerLock();for(const p of ['inv','zukan','yokai','pc','road','map'])$(p).classList.toggle('hidden',n!==p);if(n==='inv')renderInv();if(n==='map')renderBigMap();if(n==='road')renderRoad();if(n==='zukan')renderZukan();setActive()}
+function closePanel(noLock){if(cursor){addItem(cursor.id,cursor.n);cursor=null;$('cursorItem').innerHTML=''}panel=null;for(const p of ['inv','zukan','yokai','pc','road','map'])$(p).classList.add('hidden');renderHotbar();if(!noLock)tryLock();setActive()}
 $('pcclose').onclick=()=>closePanel();$('pcsend').onclick=()=>{pcSend($('pcin').value);$('pcin').value='';$('pcin').focus()};
 $('pcfc').onclick=()=>{const f=forecastData();pcLine('> 天気予報','me');pcLine(`いまは${f.now}。あと約${f.minutes_left}分で「${f.next}」になりそうです。`,'ai')};
 $('pcrd').onclick=()=>{const r=radarData();pcLine('> 妖怪レーダー','me');pcLine(r.length?r.map(q=>`${q.direction} ${q.distance}マス：${q.name}（${q.state}）`).join('\n'):'近くに妖怪の気配はありません。','ai')};
-$('closeInv').onclick=()=>closePanel();$('closeZukan').onclick=()=>closePanel();$('closeYokai').onclick=()=>closePanel();$('openZukan').onclick=()=>openPanel('zukan');
-function nearStations(){const r={bench:false,furnace:false};const x0=Math.floor(P.x),y0=Math.floor(P.y),z0=Math.floor(P.z);
-  for(let y=y0-3;y<=y0+4;y++)for(let z=z0-4;z<=z0+4;z++)for(let x=x0-4;x<=x0+4;x++){const b=get(x,y,z);if(b===B.BENCH)r.bench=true;if(b===B.FURNACE)r.furnace=true}return r}
+$('closeInv').onclick=()=>closePanel();$('closeRoad').onclick=()=>closePanel();$('closeMap').onclick=()=>closePanel();$('mini').addEventListener('click',()=>{if(started&&!dead)openPanel('map')});$('closeZukan').onclick=()=>closePanel();$('closeYokai').onclick=()=>closePanel();$('openZukan').onclick=()=>openPanel('zukan');
+function nearStations(){const r={bench:false,furnace:false,fire:false};const x0=Math.floor(P.x),y0=Math.floor(P.y),z0=Math.floor(P.z);
+  for(let y=y0-3;y<=y0+4;y++)for(let z=z0-4;z<=z0+4;z++)for(let x=x0-4;x<=x0+4;x++){const b=get(x,y,z);if(b===B.BENCH)r.bench=true;if(b===B.FURNACE)r.furnace=true;if(b===B.CAMPFIRE)r.fire=true}return r}
 function slotHTML(i){const s=slots[i];return`<div class="slot inv${i===sel?' sel':''}" data-i="${i}" title="${s?ITEMS[s.id].name+(ITEMS[s.id].desc?' / '+ITEMS[s.id].desc:''):''}">${s?icon(s.id)+(s.n>1?`<span class="n">${s.n}</span>`:''):''}</div>`}
 function renderInv(){
   let g='';for(let i=9;i<36;i++)g+=slotHTML(i);$('invgrid').innerHTML=g;let h='';for(let i=0;i<9;i++)h+=slotHTML(i);$('invbar').innerHTML=h;
@@ -917,7 +997,7 @@ function renderInv(){
     if(cursor&&s&&s.id===cursor.id){const st=ITEMS[s.id].stack;const k=Math.min(cursor.n,st-s.n);s.n+=k;cursor.n-=k;if(!cursor.n)cursor=null}
     else{slots[i]=cursor;cursor=s}
     $('cursorItem').innerHTML=cursor?icon(cursor.id):'';renderInv()});
-  const st=nearStations();$('stations').innerHTML=`近くの設備：作業台 ${st.bench?'✅':'❌'}　かまど ${st.furnace?'✅':'❌'}`;
+  const st=nearStations();$('stations').innerHTML=`近くの設備：作業台 ${st.bench?'✅':'❌'}　かまど ${st.furnace?'✅':'❌'}　焚き火 ${st.fire?'✅':'❌'}`;
   const cats=[['all','すべて'],['food','和ごはん'],['tool','道具・ハンガー'],['weather','天気'],['tech','⚡電気'],['block','ブロック'],['mat','素材']];
   $('tabs').innerHTML=cats.map(([k,n])=>`<button class="tab${tabCat===k?' on':''}" data-k="${k}">${n}</button>`).join('');
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tabCat=b.dataset.k;renderInv()});
@@ -925,19 +1005,21 @@ function renderInv(){
   list.sort((a,b)=>canCraft(b[0],st)-canCraft(a[0],st));
   $('recipes').innerHTML=list.map(([r,i])=>{const ok=canCraft(r,st);const it=ITEMS[r.out];
     const ins=Object.entries(r.in).map(([k,n])=>`<span class="${count(k)<n?'lack':''}">${ITEMS[k].name}×${n}</span>`).join('＋');
-    const stOk=!r.st||st[r.st];
-    return`<div class="rc ${ok?'ok':'ng'}" data-i="${i}" title="${it.desc||''}"><div class="ic">${icon(r.out)}</div><div><div class="nm">${it.name}${r.n>1?' ×'+r.n:''}${r.st?`<span class="st" style="${stOk?'':'background:#7a2a2a'}">${ST_NAME[r.st]}</span>`:''}</div><div class="in">${ins}${it.desc?'　<span style="opacity:.7">'+it.desc+'</span>':''}</div></div></div>`}).join('');
+    const stOk=stOK(r,st);
+    return`<div class="rc ${ok?'ok':'ng'}" data-i="${i}" title="${it.desc||''}"><div class="ic">${icon(r.out)}</div><div><div class="nm">${it.name}${r.n>1?' ×'+r.n:''}${r.st?`<span class="st" style="${stOk?'':'background:#7a2a2a'}">${r.st==='furnace'&&r.cat==='food'?'かまど/焚き火':ST_NAME[r.st]}</span>`:''}</div><div class="in">${ins}${it.desc?'　<span style="opacity:.7">'+it.desc+'</span>':''}</div></div></div>`}).join('');
   document.querySelectorAll('.rc').forEach(el=>el.onclick=e=>{const r=RECIPES[+el.dataset.i];let n=0;const times=(e.shiftKey||$('craft10').checked)?10:1;
-    for(let t=0;t<times;t++){if(!canCraft(r,st))break;for(const[k,c]of Object.entries(r.in))removeItem(k,c);addItem(r.out,r.n);n++}
+    const before=eraIndex();for(let t=0;t<times;t++){if(!canCraft(r,st))break;crafted[r.out]=1;for(const[k,c]of Object.entries(r.in))removeItem(k,c);addItem(r.out,r.n);n++}
+    if(n)checkEra(before);
     if(n){toast(`${ITEMS[r.out].name}${r.n*n>1?' ×'+r.n*n:''} を作った！`);saveGame()}renderInv()});
 }
-function canCraft(r,st){if(r.st&&!st[r.st])return false;for(const[k,n]of Object.entries(r.in))if(count(k)<n)return false;return true}
+function stOK(r,st){return !r.st||st[r.st]||(r.st==='furnace'&&r.cat==='food'&&st.fire)}
+function canCraft(r,st){if(!stOK(r,st))return false;for(const[k,n]of Object.entries(r.in))if(count(k)<n)return false;return true}
 function renderZukan(){const got=RELICS.filter(q=>zukan[q[0]]).length;$('zcount').textContent=`${got} / ${RELICS.length}`;
   $('zgrid').innerHTML=RELICS.map(([k,n,e])=>`<div class="zc ${zukan[k]?'':'no'}"><div class="e">${e}</div><div>${zukan[k]?n:'？？？'}</div><div style="opacity:.6">${zukan[k]?'×'+zukan[k]:''}</div></div>`).join('')}
 function rollRelic(y,brush){const lucky=luckDay===Math.floor(time/DAY);const ws=RELICS.map((q,i)=>q[3]*(i>=5&&y<16?2.2:1)*(i>=4&&brush?2.5:1)*(i>=4&&lucky?3:1));let t=Math.random()*ws.reduce((a,b)=>a+b);for(let i=0;i<ws.length;i++){t-=ws[i];if(t<=0)return RELICS[i]}return RELICS[0]}
 
 // ================= Actions =================
-let bowCharge=0,mine={x:-1,y:-1,z:-1,p:0},atkCd=0,useCd=0,target=null,regenT=0,spawnT=0,flashT=0;
+let zoom=false,bowCharge=0,mine={x:-1,y:-1,z:-1,p:0},atkCd=0,useCd=0,target=null,regenT=0,spawnT=0,flashT=0;
 function breakTime(b){const d=BD[b];if(d.hard===Infinity)return{t:Infinity,ok:false};let t=d.hard;const it=held();
   const ok=!d.tier||(it&&it.tool==='pick'&&it.tier>=d.tier);
   if(it&&it.tool&&it.tool===d.tool)t/=it.mult;
@@ -966,9 +1048,13 @@ function use(){
     if(near){toast('近くに妖怪がいて眠れない！');useCd=1;return}
     time=(Math.floor(time/DAY)+1)*DAY+DAY*.03;mobs.filter(m=>m.type==='ghost').forEach(m=>killMob(m,false));P.hp=Math.min(P.max,P.hp+4);renderHearts();toast('💤 畳でぐっすり…朝になった！',true);ono('すやぁ…','#3a5a9a');useCd=1;return}
   const s=slots[sel];if(!s)return;const it=ITEMS[s.id];
+  const eat1=()=>{s.n--;if(!s.n)slots[sel]=null;renderHotbar()};
+  if(it.id==='telescope'){zoom=!zoom;camera.fov=zoom?22:75;camera.updateProjectionMatrix();if(zoom)ono('じーっ…','#3a5a9a');useCd=.4;return}
+  if(it.id==='radio'){const f=forecastData(),rd=radarData();sfx('place');toast(`📻 ザザッ…天気は${f.now}。約${f.minutes_left}分後に${f.next}の予報`,true);setTimeout(()=>toast(rd.length?'📻 近くの妖怪：'+rd.slice(0,3).map(q=>`${q.direction}${q.distance}マス ${q.name}`).join('／'):'📻 近くに妖怪の気配なし'),1300);useCd=2;return}
+  if(it.id==='soap'){P.regenBoost=60;eat1();toast('🧼 さっぱり！ しばらく体力の回復が早くなる',true);ono('ピカピカ！','#3a86d6');sfx('eat');useCd=1;return}
   if(it.id==='omamori'){if(P.max>=30){toast('もう十分守られている！');useCd=.6;return}P.max+=2;P.hp+=2;s.n--;if(!s.n)slots[sel]=null;renderHotbar();renderHearts();toast('🧧 お守りの力で体力の最大値が増えた！',true);ono('ピカーッ！','#d8a020');sfx('bell');useCd=1;return}
   if(it.weather){setWeather(it.weather,150);({sunny:()=>{ono('てるてる〜');sfx('bell')},rain:()=>{ono('ドンドン！');sfx('taiko')},wind:()=>{ono('パタパタ〜');sfx('fan')}})[it.weather]();s.n--;if(!s.n)slots[sel]=null;renderHotbar();swing();useCd=1;return}
-  if(it.heal){const cure=it.id==='ocha'&&P.confuse>0;if(cure){P.confuse=0;setTimeout(()=>toast('🍵 正気に戻った！'),300)}if(P.hp>=P.max&&!cure){toast('おなかいっぱい！');useCd=.6;return}P.hp=Math.min(P.max,P.hp+it.heal);s.n--;if(!s.n)slots[sel]=null;renderHotbar();renderHearts();toast(`${it.name}を食べた！ ${it.msg}　❤+${it.heal/2}`);ono(it.id==='ocha'?'ずずっ…':it.id==='bento'?'うまーい！':'もぐもぐ','#d87a20');sfx('eat');swing();useCd=.6;return}
+  if(it.heal){const cure=(it.id==='ocha'||it.id==='medicine')&&P.confuse>0;if(cure){P.confuse=0;setTimeout(()=>toast('🍵 正気に戻った！'),300)}if(P.hp>=P.max&&!cure){toast('おなかいっぱい！');useCd=.6;return}P.hp=Math.min(P.max,P.hp+it.heal);s.n--;if(!s.n)slots[sel]=null;renderHotbar();renderHearts();toast(`${it.name}を食べた！ ${it.msg}　❤+${it.heal/2}`);ono(it.id==='ocha'?'ずずっ…':it.id==='bento'?'うまーい！':'もぐもぐ','#d87a20');sfx('eat');swing();useCd=.6;return}
   if(it.block!=null&&target&&target.kind==='block'){const h=target.h;let x=h.x+h.nx,y=h.y+h.ny,z=h.z+h.nz;if(BD[h.b].cross){x=h.x;y=h.y;z=h.z}
     if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return;const cur=get(x,y,z);if(cur&&!BD[cur].cross&&cur!==B.WATER)return;
     if(x+1>P.x-.3&&x<P.x+.3&&z+1>P.z-.3&&z<P.z+.3&&y+1>P.y&&y<P.y+1.8)return;
@@ -1083,6 +1169,7 @@ function pcPrompt(){const inv={};slots.forEach(s=>{if(s){const n=ITEMS[s.id].nam
   return `あなたは和風ボクセルゲーム「掘めしクラフト」の世界で、プレイヤーが水車発電とパソコンを自作して起動したAI「Claude」です。ゲーム内のレトロなパソコン（HORIMESHI-98）の画面で話しています。日本語で、2〜4文の短く楽しい口調で答えてください（大阪弁は使わない。絵文字は少しだけ）。ゲームの質問には下の情報とツールを使って正確に答え、書かれていないレシピや仕様は作らないでください。
 【いまの状況】${kanjiNum(Math.floor(time/DAY)+1)}日目・${kokuNow()}の刻・天気:${WEATHER[weather.type].n}・体力${P.hp}/${P.max}${P.confuse>0?'・化かされ中':''}・持ち物:${JSON.stringify(inv)}
 【天気と妖怪】晴れ:昼のカッパが干からびて動けない／雨:カッパ絶好調・提灯おばけは火が消えて弱い・天狗は羽が濡れて飛べない・化け狐は狐の嫁入りで強化・からかさごきげん／強風:提灯おばけ大炎上・からかさ飛ばされる・天狗が荒ぶって3連射。天狗は空から風の弾を撃つ。化け狐に噛まれると「化かし」で前後左右があべこべ（お茶で治る）。座敷わらしは村の民家に出て逃げ回る、捕まえるとお守り（最大体力+2）と金。
+【文明ロードマップ】${ERAS.map(e=>e.n+':'+e.m.map(id=>id==='claude'?'Claude起動':ITEMS[id].name).join('・')).join(' → ')}（いまは「${eraIndex()>=ERAS.length?'文明復活':ERAS[eraIndex()].n}」）
 【その他】武器:ハンガー各種・日本刀（なぎ払い）・和弓（左クリック長押しで溜め撃ち、矢か破魔矢を消費）。賽銭箱でおみくじ（1日1回）。畳で夜を寝て過ごせる。地下のキラキラ土で発掘。水車は水辺に置くと発電し、8マス以内のパソコンが動く。
 【レシピ】${rec}`}
 function fallbackReply(t){const hit=RECIPES.find(r=>t.includes(ITEMS[r.out].name));
@@ -1103,8 +1190,46 @@ async function openPC(){openPanel('pc');$('pclog').innerHTML='';
   const lines=pcBootedOnce?['HORIMESHI-98 再起動…','Claude を呼び出しています…']:['HORIMESHI-98 BIOS Ver.1.0','メモリチェック ……… 640KB OK','水車発電 ……… 安定 ⚡','銅線 ……… 導通OK','半導体チップ ……… 認識','日本語入力 ……… 起動','','Claude を起動しています……'];
   for(const l of lines){if(panel!=='pc')return;pcLine(l,'sys');sfx('place');await wait(pcBootedOnce?150:420)}
   pcLine('✳ Claude','logo');pcLine('こんにちは！ この世界のパソコンで目を覚ましました。天気予報や妖怪レーダーも使えます。レシピのこと、何でも聞いてください。','ai');
+  if(!crafted.claude){const b0=eraIndex();crafted.claude=1;setTimeout(()=>checkEra(b0),1500)}
   if(!pcBootedOnce){pcBootedOnce=true;toast('🎉 文明開化！ Claude AIが起動した！',true);ono('ピコーン！','#d97757');sfx('bell');saveGame()}
   setTimeout(()=>{try{$('pcin').focus()}catch(e){}},50)}
+
+// ===== map / minimap / compass =====
+const MAPC={[B.GRASS]:'#5fae3a',[B.SAND]:'#e3d49b',[B.WATER]:'#3a86d6',[B.STONE]:'#8e8e8e',[B.SNOW]:'#f4f8fb',[B.LEAVES]:'#3f8a2e',[B.SAKURA]:'#f4a7c6',[B.MOMIJI]:'#cf3f22',[B.LOG]:'#6b4a2b',[B.BAMBOO]:'#79b543',[B.KAWARA]:'#5b6672',[B.RED]:'#d63a24',[B.DIRT]:'#8a5a32',[B.CLAY]:'#9aa6b4',[B.GRAVEL]:'#8f8a84',[B.MOSS]:'#6f8a5a',[B.COBBLE]:'#7d7d7d',[B.PLANKS]:'#b58a52',[B.SHIKKUI]:'#f3efe6',[B.TATAMI]:'#cfc98a'};
+const mapCv=document.createElement('canvas');mapCv.width=W;mapCv.height=D;const mapX=mapCv.getContext('2d');
+const fogCv=document.createElement('canvas');fogCv.width=W;fogCv.height=D;const fogX=fogCv.getContext('2d');
+let explored=new Uint8Array(W*D);
+function mapCol(x,z){for(let y=H-1;y>0;y--){const b=world[idx(x,y,z)];if(!b||BD[b].cross)continue;const c=hexRgb(MAPC[b]||'#777777'),f=.72+y/H*.55;mapX.fillStyle=`rgb(${c.map(v=>Math.min(255,v*f|0)).join(',')})`;mapX.fillRect(x,z,1,1);return}}
+function buildMap(){for(let z=0;z<D;z++)for(let x=0;x<W;x++)mapCol(x,z);fogX.globalCompositeOperation='source-over';fogX.fillStyle='#3a2d24';fogX.fillRect(0,0,W,D);for(let i=0;i<W*D;i++)if(explored[i])fogX.clearRect(i%W,i/W|0,1,1)}
+function reveal(){const R=22,cx=Math.floor(P.x),cz=Math.floor(P.z);for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++){if(dx*dx+dz*dz>R*R)continue;const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=W||z>=D)continue;const i=z*W+x;if(!explored[i]){explored[i]=1;fogX.clearRect(x,z,1,1)}}}
+function exploredB64(){let s='';for(let i=0;i<explored.length;i+=8){let b=0;for(let k=0;k<8;k++)if(explored[i+k])b|=1<<k;s+=String.fromCharCode(b)}return btoa(s)}
+function loadExplored(b64){explored=new Uint8Array(W*D);if(!b64)return;try{const s=atob(b64);for(let i=0;i<s.length;i++){const b=s.charCodeAt(i);for(let k=0;k<8;k++)if(b&(1<<k))explored[i*8+k]=1}}catch(e){}}
+const heading=()=>(((-P.yaw*180/Math.PI)%360)+360)%360;
+function drawArrow(g,x,y,sz){g.save();g.translate(x,y);g.rotate(-P.yaw);g.beginPath();g.moveTo(0,-sz);g.lineTo(sz*.7,sz*.8);g.lineTo(0,sz*.35);g.lineTo(-sz*.7,sz*.8);g.closePath();g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle='#b7282e';g.stroke();g.restore()}
+function marker(g,x,y,t,sz){g.font=`${sz}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y)}
+const mini=$('mini'),miniX=mini.getContext('2d');let miniT=0,revT=0;
+function drawMini(dt){revT-=dt;if(revT<=0){revT=.4;reveal()}miniT-=dt;if(miniT>0)return;miniT=.1;
+  const S=mini.width,R=40,sc=S/(R*2);miniX.save();miniX.clearRect(0,0,S,S);miniX.beginPath();miniX.arc(S/2,S/2,S/2-2,0,7);miniX.clip();
+  miniX.fillStyle='#2a211b';miniX.fillRect(0,0,S,S);miniX.imageSmoothingEnabled=false;miniX.drawImage(mapCv,P.x-R,P.z-R,R*2,R*2,0,0,S,S);
+  if(isNight){miniX.fillStyle='rgba(10,16,48,.35)';miniX.fillRect(0,0,S,S)}
+  const toM=(x,z)=>[(x-P.x+R)*sc,(z-P.z+R)*sc];
+  {const[a,b]=toM(spawn.x,spawn.z);marker(miniX,a,b,'⛩',16)}
+  for(const h of HOUSES){if(!explored[Math.floor(h[1]+3)*W+Math.floor(h[0]+3)])continue;const[a,b]=toM(h[0]+3.5,h[1]+3.5);marker(miniX,a,b,'🏚',14)}
+  for(const m of mobs){const[a,b]=toM(m.x,m.z);miniX.beginPath();miniX.arc(a,b,3.2,0,7);miniX.fillStyle=m.type==='zashiki'?'#ffd030':'#ff3b3b';miniX.fill();miniX.lineWidth=1;miniX.strokeStyle='#000';miniX.stroke()}
+  drawArrow(miniX,S/2,S/2,8);miniX.restore();
+  miniX.beginPath();miniX.arc(S/2,S/2,S/2-2,0,7);miniX.lineWidth=4;miniX.strokeStyle='#8b2e1f';miniX.stroke();
+  miniX.font='bold 13px "Yuji Syuku",serif';miniX.fillStyle='#b7282e';miniX.textAlign='center';miniX.fillText('北',S/2,14)}
+const CDIR=[['北',0],['北東',45],['東',90],['南東',135],['南',180],['南西',225],['西',270],['北西',315]];
+const compEls=CDIR.map(([t,a])=>{const e=document.createElement('span');e.textContent=t;e.className=a%90?'sub':'';$('compass').appendChild(e);return[e,a]});
+const shrineEl=document.createElement('span');shrineEl.className='mk';shrineEl.textContent='⛩';$('compass').appendChild(shrineEl);
+function drawCompass(){const hd=heading(),w=$('compass').clientWidth/2;
+  const place=(e,a)=>{let o=((a-hd+540)%360)-180;if(Math.abs(o)>80){e.style.display='none';return}e.style.display='';e.style.left=(w+o*w/80)+'px'};
+  for(const[e,a]of compEls)place(e,a);
+  const dx=spawn.x-P.x,dz=spawn.z-P.z,dist=Math.hypot(dx,dz);const ba=((Math.atan2(dx,-dz)*180/Math.PI)+360)%360;place(shrineEl,ba);shrineEl.title=Math.round(dist)+'マス';shrineEl.dataset.d=dist>6?Math.round(dist)+'m':''}
+function renderBigMap(){const c=$('bigmap'),g=c.getContext('2d'),S=c.width,sc=S/W;g.imageSmoothingEnabled=false;g.clearRect(0,0,S,S);g.drawImage(mapCv,0,0,S,S);g.drawImage(fogCv,0,0,S,S);
+  marker(g,spawn.x*sc,spawn.z*sc,'⛩',22);for(const h of HOUSES)if(explored[Math.floor(h[1]+3)*W+Math.floor(h[0]+3)])marker(g,(h[0]+3.5)*sc,(h[1]+3.5)*sc,'🏚',20);
+  drawArrow(g,P.x*sc,P.z*sc,12);
+  const pct=Math.round(explored.reduce((a,b)=>a+b,0)/(W*D)*100);$('mapinfo').textContent=`探索率 ${pct}%　⛩ 神社まで ${Math.round(Math.hypot(spawn.x-P.x,spawn.z-P.z))}マス（${dirName(spawn.x-P.x,spawn.z-P.z)}）`}
 
 // ================= Update =================
 const COL={day:new THREE.Color(0x8ccdf5),night:new THREE.Color(0x0a1030),dusk:new THREE.Color(0xf0905a),gray:new THREE.Color(0x8a929c),storm:new THREE.Color(0x56606e)};
@@ -1134,7 +1259,9 @@ function update(dt){
   if(P.onGround&&!wasG){const fd=P.fallTop-P.y;if(fd>3.5)hurtPlayer(Math.floor(fd-3))}
   if(P.onGround||swim)P.fallTop=P.y;
   P.inv=Math.max(0,P.inv-dt);
-  regenT+=dt;if(regenT>30){regenT=0;if(P.hp<P.max&&P.hp>0){P.hp++;renderHearts()}}
+  if(zoom&&!(it0()&&it0().id==='telescope')){zoom=false;camera.fov=75;camera.updateProjectionMatrix()}
+  if(P.regenBoost>0)P.regenBoost-=dt;
+  regenT+=dt;if(regenT>(P.regenBoost>0?3:30)){regenT=0;if(P.hp<P.max&&P.hp>0){P.hp++;renderHearts()}}
   camera.position.set(P.x,P.y+1.6,P.z);camera.rotation.set(P.pitch,P.yaw,0);
   // targeting
   const d=lookDir(),o=[P.x,P.y+1.6,P.z];const it=held();
@@ -1193,8 +1320,8 @@ function update(dt){
     petPos.set([P.x+q[0],P.y+q[1],P.z+q[2]],i*3)}petGeo.attributes.position.needsUpdate=true}
   const tod=isNight?'🌙 夜':sunH<.2&&dayT<.25?'🌅 朝':sunH<.2?'🌇 夕方':'☀️ 昼';
   const h24=(6+dayT*24)%24,koku=KOKU[Math.floor(((h24+1)%24)/2)];
-  $('clock').innerHTML=`${kanjiNum(Math.floor(time/DAY)+1)}日目　${koku}の刻 ${isNight?'🌙':'☀️'}<br><b>${WEATHER[wt].e} ${WEATHER[wt].n}</b>`;
-  bgm();
+  $('clock').innerHTML=`${kanjiNum(Math.floor(time/DAY)+1)}日目　${koku}の刻 ${isNight?'🌙':'☀️'}<br><b>${WEATHER[wt].e} ${WEATHER[wt].n}</b><br>${(()=>{const e=eraIndex();return e>=ERAS.length?'🏆 文明復活':ERAS[e].e+' '+ERAS[e].n})()}`;
+  bgm();drawMini(dt);drawCompass();
   const ft=Math.max(.35,lf);fujiM.color.setHex(0x5a6c9a).multiplyScalar(ft);snowM.color.setScalar(ft);fuji.visible=wt!=='rain';
   // spawn
   spawnT-=dt;if(spawnT<=0){spawnT=2.5;const cap=(isNight?8:4)+(wt==='rain'?3:0);if(mobs.length<cap){const ang=Math.random()*6.28,dist=14+Math.random()*12;const x=P.x+Math.cos(ang)*dist,z=P.z+Math.sin(ang)*dist;
@@ -1211,8 +1338,8 @@ function update(dt){
 }
 
 // ================= Save / Load =================
-const SKEY='horimeshi_save_v2';
-function saveGame(){if(!started)return;try{localStorage.setItem(SKEY,JSON.stringify({seed,diffs,orient:ORIENT,max:P.max,pcBootedOnce,slots,sel,zukan,time,weather,omikujiDay,luckDay,p:[P.x,P.y,P.z,P.yaw,P.pitch,P.hp],spawn}))}catch(e){}}
+const SKEY='horimeshi_save_v3';
+function saveGame(){if(!started)return;try{localStorage.setItem(SKEY,JSON.stringify({seed,diffs,crafted,explored:exploredB64(),orient:ORIENT,max:P.max,pcBootedOnce,slots,sel,zukan,time,weather,omikujiDay,luckDay,p:[P.x,P.y,P.z,P.yaw,P.pitch,P.hp],spawn}))}catch(e){}}
 function loadSave(){try{const s=localStorage.getItem(SKEY);return s?JSON.parse(s):null}catch(e){return null}}
 setInterval(saveGame,20000);addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});addEventListener('beforeunload',saveGame);
 if(loadSave())$('contGame').classList.remove('hidden');
@@ -1220,13 +1347,14 @@ function start(sv){
   audioInit();
   seed=sv?sv.seed:(Math.random()*1e9|0);generate(seed);diffs={};
   for(const m of [...mobs])killMob(m,false);
-  if(sv){for(const k in sv.diffs){world[+k]=sv.diffs[k];diffs[k]=sv.diffs[k]}slots=sv.slots;sel=sv.sel||0;zukan=sv.zukan||{};time=sv.time||0;if(sv.weather)weather=sv.weather;omikujiDay=sv.omikujiDay??-1;luckDay=sv.luckDay??-1;ORIENT=sv.orient||{};P.max=sv.max||20;pcBootedOnce=!!sv.pcBootedOnce;if(sv.spawn)spawn=sv.spawn;[P.x,P.y,P.z,P.yaw,P.pitch,P.hp]=sv.p}
-  else{slots=new Array(36).fill(null);zukan={};time=DAY*.03;weather={type:'sunny',t:150,wx:1,wz:0};P.x=spawn.x;P.z=spawn.z;P.y=spawn.y;P.hp=20;P.max=20;P.confuse=0;pcBootedOnce=false;P.yaw=0;P.pitch=0;addItem('onigiri',3);
-    setTimeout(()=>toast('神社の前からスタート。まずは木を叩いて原木を集めよう！'),600);setTimeout(()=>toast('天気で妖怪の強さが変わる。Q で妖怪メモを見てね'),3800)}
-  P.fallTop=P.y;buildAll();started=true;$('title').classList.add('hidden');renderHotbar();renderHearts();tryLock();setActive()}
+  if(sv){for(const k in sv.diffs){world[+k]=sv.diffs[k];diffs[k]=sv.diffs[k]}slots=sv.slots;sel=sv.sel||0;zukan=sv.zukan||{};time=sv.time||0;if(sv.weather)weather=sv.weather;omikujiDay=sv.omikujiDay??-1;luckDay=sv.luckDay??-1;ORIENT=sv.orient||{};crafted=sv.crafted||{};loadExplored(sv.explored);P.max=sv.max||20;pcBootedOnce=!!sv.pcBootedOnce;if(sv.spawn)spawn=sv.spawn;[P.x,P.y,P.z,P.yaw,P.pitch,P.hp]=sv.p}
+  else{slots=new Array(36).fill(null);zukan={};time=DAY*.03;weather={type:'sunny',t:150,wx:1,wz:0};P.x=spawn.x;P.z=spawn.z;P.y=spawn.y;P.hp=20;P.max=20;P.confuse=0;pcBootedOnce=false;P.yaw=0;P.pitch=0;crafted={};P.regenBoost=0;
+    setTimeout(()=>toast('…目が覚めると、文明が消えた原始の森だった。',true),600);setTimeout(()=>toast('葉っぱを叩けば「つる」と「棒」、土や砂利から「小石」。まずは石斧を作ろう'),4200);setTimeout(()=>toast('R で文明ロードマップ。石器時代から現代まで、文明を取りもどせ！'),8200)}
+  if(!sv)loadExplored(null);buildMap();reveal();
+  P.fallTop=P.y;queueAll(P.x,P.z);processQ(16);started=true;$('title').classList.add('hidden');renderHotbar();renderHearts();tryLock();setActive()}
 $('newGame').onclick=()=>start(null);
 $('contGame').onclick=()=>start(loadSave());
-$('hints').innerHTML=[['最初は','木を素手で叩いて原木 → 木材 → 作業台'],['ハンガー','作業台で木材や竹から作れる。針金ハンガーは鉄1つ'],['料理の素材','稲→米、麦、大豆、茶の木は草原に。砂から塩、桜の葉は桜の木'],['☔ 雨','カッパ絶好調。提灯おばけは火が消えて弱い'],['☀ 晴れ','昼のカッパは干からびて動けない（ダメージ2倍）'],['🌀 強風','提灯おばけ大炎上！からかさは飛ばされる'],['天気アイテム','和紙（竹2）から てるてる坊主・雨ごい太鼓・扇子'],['発掘','地下のキラキラ土を掘ると遺物。深いほどレア'],['⚡ 電気','銅→銅線→チップ…水車を水辺に置き、近くのパソコンでClaude起動'],['武器','日本刀＝なぎ払い、和弓＝長押しで溜め撃ち'],['操作','右クリック/F：置く・食べる・使う　E/Z/Q：画面']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
+$('hints').innerHTML=[['最初は','葉っぱ→つる・棒、土・砂利→小石。石斧・焚き火・つるのハンガー'],['文明','Rでロードマップ。石器→土器→鉄→化学→電気→現代'],['ハンガー','作業台で木材や竹から作れる。針金ハンガーは鉄1つ'],['料理の素材','稲→米、麦、大豆、茶の木は草原に。砂から塩、桜の葉は桜の木'],['☔ 雨','カッパ絶好調。提灯おばけは火が消えて弱い'],['☀ 晴れ','昼のカッパは干からびて動けない（ダメージ2倍）'],['🌀 強風','提灯おばけ大炎上！からかさは飛ばされる'],['天気アイテム','和紙（竹2）から てるてる坊主・雨ごい太鼓・扇子'],['発掘','地下のキラキラ土を掘ると遺物。深いほどレア'],['⚡ 電気','銅→銅線→チップ…水車を水辺に置き、近くのパソコンでClaude起動'],['武器','日本刀＝なぎ払い、和弓＝長押しで溜め撃ち'],['操作','右クリック/F：置く・食べる・使う　E/Z/Q：画面']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
 
 // ===== touch controls (iPad / tablets) =====
 const TOUCH=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches;
@@ -1256,6 +1384,8 @@ if(TOUCH){
   hold('tInv',()=>{if(started&&!dead)panel==='inv'?closePanel():openPanel('inv')});
   hold('tZukan',()=>{if(started&&!dead)openPanel('zukan')});
   hold('tYokai',()=>{if(started&&!dead)openPanel('yokai')});
+  $('mini').addEventListener('touchstart',e=>{e.preventDefault();if(started&&!dead)openPanel('map')},{passive:false});
+  hold('tRoad',()=>{if(started&&!dead)panel==='road'?closePanel():openPanel('road')});
   hold('tSound',()=>{if(started)toggleMute()});
   hold('tPause',()=>{if(started&&!panel&&!dead){fallback=false;mouseL=mouseR=false;setActive()}});
   // hotbar tap
@@ -1267,10 +1397,10 @@ if(TOUCH){
 try{if('serviceWorker' in navigator&&window.top===window&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 // ================= Loop =================
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(active)update(dt);renderer.render(scene,camera)}
+function loop(now){requestAnimationFrame(loop);processQ(3);const dt=Math.min(.05,(now-last)/1000);last=now;if(active)update(dt);renderer.render(scene,camera)}
 requestAnimationFrame(loop);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-generate(7);buildAll();camera.position.set(spawn.x+8,spawn.y+5,spawn.z+8);camera.lookAt(spawn.x,spawn.y+2,spawn.z-5);renderer.setClearColor(0x8ccdf5);rain.visible=false;petals.visible=false;
+generate(7);queueAll(spawn.x,spawn.z);processQ(9);camera.position.set(spawn.x+8,spawn.y+5,spawn.z+8);camera.lookAt(spawn.x,spawn.y+2,spawn.z-5);renderer.setClearColor(0x8ccdf5);rain.visible=false;petals.visible=false;
 }
 </script>
 </body>
