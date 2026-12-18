@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#b7282e">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>掘めしクラフト</title>
-<meta name="claude:search" content="ブラウザで遊べる一人用の和風ボクセル型サンドボックスゲーム。ブロックを掘ってクラフトし、地下の遺物を発掘して図鑑を埋める。回復は和食、武器はハンガー。晴れ・雨・強風の天気でカッパや提灯おばけ、からかさの強さが変わる。鳥居や神社のおみくじ、瓦屋根の村、桜と紅葉、遠くの富士山、琴のBGMがある3Dブロック世界。天狗や化け狐、座敷わらし、和弓と日本刀、水車発電で動くパソコンでClaudeと話せる。">
+<meta name="claude:search" content="ブラウザで遊べる一人用の和風ボクセル型サンドボックスゲーム。ブロックを掘ってクラフトし、地下の遺物を発掘して図鑑を埋める。回復は和食、武器はハンガー。晴れ・雨・強風の天気でカッパや提灯おばけ、からかさの強さが変わる。地下の土蜘蛛や骸骨武者、たいまつの灯り、瓦屋根の村、桜と紅葉、遠くの富士山、琴のBGMがある3Dブロック世界。天狗や化け狐、座敷わらし、和弓と日本刀、水車発電で動くパソコンでClaudeと話せる。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -216,6 +216,8 @@ body.touch #tAtk,body.touch #tJump{right:calc(28px + env(safe-area-inset-right))
 <tr><td>👺 天狗<br><span style="opacity:.6">遠距離攻撃</span></td><td>空から風の弾を撃つ</td><td>空から風の弾を撃つ</td><td>羽が濡れて飛べない。ダメージ2倍</td><td>荒ぶって3連射！</td></tr>
 <tr><td>🦊 化け狐<br><span style="opacity:.6">夜・くもり／状態異常</span></td><td>噛まれると「化かし」：前後左右があべこべ（お茶で治る）</td><td>同じ</td><td>狐の嫁入り：速くて化かしが長い</td><td>同じ</td></tr>
 <tr><td>👧 座敷わらし<br><span style="opacity:.6">村の民家／レア</span></td><td colspan="4">攻撃してこない。逃げ回るので捕まえると「お守り」（最大体力+2）と金。その日は発掘運アップ。しばらくすると消えてしまう</td></tr>
+<tr><td>🕷 土蜘蛛<br><span style="opacity:.6">地下</span></td><td colspan="4">素早く飛びかかってくる。たいまつの光（置く・手に持つ）の近くでは弱ってダメージ2倍。糸を落とす</td></tr>
+<tr><td>💀 骸骨武者<br><span style="opacity:.6">地下</span></td><td colspan="4">距離をとって骨を投げてくる。明るい所では弱る。骨・鉄を落とし、まれに玉鋼も</td></tr>
 </table>
 <p style="font-size:13px;opacity:.85;margin-top:10px">カッパは水の中だと晴れでも元気。天気は「てるてる坊主」「雨ごい太鼓」「扇子」で変えられる。畳の上で右クリックすると夜を寝て過ごせる。和弓は左クリック長押しで溜め撃ち、日本刀はまわりの敵をまとめてなぎ払う。</p>
 <div style="text-align:center;margin-top:12px"><button class="btn sub" id="closeYokai">閉じる (Q)</button></div>
@@ -249,7 +251,7 @@ body.touch #mini{right:auto;left:calc(12px + env(safe-area-inset-left));top:calc
 <div id="map" class="overlay hidden"><div class="panel" style="text-align:center">
 <h2>🗺 地図</h2><canvas id="bigmap" width="576" height="576"></canvas>
 <div id="mapinfo" style="font-size:13px"></div>
-<p style="font-size:12px;opacity:.7">歩いた場所だけが地図に描かれる。⛩＝神社跡　🏚＝遺跡　矢印＝自分</p>
+<p style="font-size:12px;opacity:.7">歩いた場所だけが地図に描かれる。⛺＝スタート地点　🏚＝遺跡　矢印＝自分</p>
 <button class="btn sub" id="closeMap">閉じる (T)</button></div></div>
 <div id="bakasu"></div><div id="status"></div>
 <div id="pc" class="overlay hidden"><div id="pcbox">
@@ -301,7 +303,7 @@ function vnoise(x,z,s){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi;c
 function fbm(x,z,s){let t=0,amp=1,f=1,n=0;for(let i=0;i<4;i++){t+=vnoise(x*f,z*f,s+i*17)*amp;n+=amp;amp*=.5;f*=2}return t/n}
 
 // ================= Blocks =================
-const B={AIR:0,GRASS:1,DIRT:2,STONE:3,LOG:4,LEAVES:5,SAND:6,PLANKS:7,COAL:8,IRON:9,GOLD:10,TREASURE:11,BENCH:12,FURNACE:13,BEDROCK:14,RICE:15,WHEAT:16,SOY:17,TEA:18,COBBLE:19,BAMBOO:20,TATAMI:21,WATER:22,SAKURA:23,RED:24,LANTERN:25,KAWARA:26,SHIKKUI:27,SHOJI:28,MOMIJI:29,SAISEN:30,COPPER:31,GLASS:32,SUISHA:33,PC:34,DENKYU:35,GRAVEL:36,CLAY:37,MOSS:38,HERB:39,CAMPFIRE:40,SNOW:41};
+const B={AIR:0,GRASS:1,DIRT:2,STONE:3,LOG:4,LEAVES:5,SAND:6,PLANKS:7,COAL:8,IRON:9,GOLD:10,TREASURE:11,BENCH:12,FURNACE:13,BEDROCK:14,RICE:15,WHEAT:16,SOY:17,TEA:18,COBBLE:19,BAMBOO:20,TATAMI:21,WATER:22,SAKURA:23,RED:24,LANTERN:25,KAWARA:26,SHIKKUI:27,SHOJI:28,MOMIJI:29,SAISEN:30,COPPER:31,GLASS:32,SUISHA:33,PC:34,DENKYU:35,GRAVEL:36,CLAY:37,MOSS:38,HERB:39,CAMPFIRE:40,SNOW:41,TORCH:42};
 const BD=[];
 function bd(id,o){BD[id]=Object.assign({solid:true,opaque:true,cross:false,hard:1,tool:null,tier:0,drop:null,tiles:[0,0,0],front:null,group:0},o)}
 const r=Math.random;
@@ -347,11 +349,12 @@ bd(B.MOSS,{tiles:[47,47,47],hard:3,tool:'pick',tier:1,drop:()=>'cobble'});
 bd(B.HERB,{cross:true,solid:false,opaque:false,tiles:[48,48,48],hard:.05,drop:()=>['herb','herb']});
 bd(B.CAMPFIRE,{cross:true,solid:false,opaque:false,tiles:[49,49,49],hard:.3,drop:()=>'campfire'});
 bd(B.SNOW,{tiles:[50,2,51],hard:.6,tool:'shovel',drop:()=>null});
-BD.forEach(d=>{if(d.cross)d.group=1});BD[B.CAMPFIRE].group=3;
+bd(B.TORCH,{cross:true,solid:false,opaque:false,tiles:[52,52,52],hard:.05,drop:()=>'torch'});
+BD.forEach(d=>{if(d.cross)d.group=1});BD[B.CAMPFIRE].group=3;BD[B.TORCH].group=3;
 const OPAQ=BD.map(d=>d.opaque), SOLID=BD.map(d=>d.solid);
 
 // ================= Texture atlas =================
-const TS=16,NT=52;
+const TS=16,NT=56;
 const atlas=document.createElement('canvas');atlas.width=TS*NT;atlas.height=TS;
 const ac=atlas.getContext('2d');
 const trng=mulberry32(4242);
@@ -420,6 +423,7 @@ ac.clearRect(48*TS,0,TS,TS);for(let s2=0;s2<4;s2++){const bx=3+s2*3;for(let y=15
 ac.clearRect(49*TS,0,TS,TS);for(let x=2;x<14;x++){px(49,x,14,'#6b4a2b');px(49,x,13,(x%3)?'#8a5a32':'#4a3220')}for(let y=4;y<13;y++){const w=Math.floor((y-3)*.6);for(let x=8-w;x<=8+w;x++)px(49,x,y,(Math.abs(x-8)<w-1&&y>7)?'#ffe060':'#ff8a20')}
 fillN(50,'#f4f8fb',.05);
 fillN(51,'#8a5a32',.3);for(let x=0;x<TS;x++){const d=3+(trng()*3|0);for(let y=0;y<d;y++)px(51,x,y,sh('#f4f8fb',1-(trng()*.05)))}
+ac.clearRect(52*TS,0,TS,TS);for(let y=6;y<16;y++){px(52,7,y,'#6b4a2b');px(52,8,y,'#8a5a32')}for(let y=1;y<7;y++){const w=y<3?1:2;for(let x=8-w;x<8+w;x++)px(52,x,y,y<4?'#ffe060':'#ff8a20')}px(52,7,5,'#3a2a1a');px(52,8,5,'#3a2a1a');
 ac.clearRect(44*TS,0,TS,TS);for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){const d=Math.hypot(x-7.5,y-6);if(d<5)px(44,x,y,d<2?'#ffcc40':'#fff6c0');if(y>=11&&y<=14&&x>=5&&x<=10)px(44,x,y,y%2?'#888':'#aaa')}
 const tileURL={};
 function tileIcon(t){if(tileURL[t])return tileURL[t];const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(atlas,t*TS,0,TS,TS,0,0,32,32);return tileURL[t]=c.toDataURL()}
@@ -522,6 +526,9 @@ def('radio',{name:'ラジオ',emoji:'📻',desc:'使うと天気予報と妖怪�
 def('stone_axe',{name:'石斧',img:drawIcon('axe','#8e8e8e'),tool:'axe',mult:3,stack:1,desc:'木・竹を速く切る'});
 Wp('vine_hanger','つるのハンガー',drawIcon('hanger','#6b8a3a'),3,'原始の森の最初の武器');
 F('medicine','薬','💊',12,'苦い…でも効く！');
+def('torch',{name:'たいまつ',block:B.TORCH,tile:52,desc:'暗い所を照らす。手に持つだけでも周りが明るくなる'});
+def('ito',{name:'糸',emoji:'🧵'});def('bone',{name:'骨',emoji:'🦴'});
+Wp('bone_hanger','骨のハンガー',drawIcon('hanger','#ece6d6'),6,'骸骨武者の忘れ形見');
 F('inari','いなり寿司','🍣',9,'お揚げが甘い！','hue-rotate(-25deg) saturate(1.6)');
 Object.values(ITEMS).forEach(it=>{if(it.tile!=null&&!it.img)it.img=tileIcon(it.tile)});
 
@@ -556,6 +563,7 @@ R('stone_axe',1,{pebble:3,stick:2,vine:1},null,'tool');R('vine_hanger',1,{stick:
 R('pot',1,{clay:3},'fire','mat');R('coal',2,{log:2},'fire','mat');R('ash',2,{planks:1},'fire','mat');
 R('soap',1,{oil:1,ash:2},'fire','tech');R('medicine',1,{herb:3,pot:1},'fire','food');
 R('telescope',1,{glass:2,copper:1},'bench','tech');R('radio',1,{wire:3,iron:1,copper:1},'bench','tech');
+R('torch',4,{stick:1,coal:1},null,'block');R('bone_hanger',1,{bone:3,ito:1},'bench','tool');R('yumi',1,{bamboo:3,ito:2},'bench','tool');
 R('bento',1,{onigiri:1,yakizakana:1,tempura:1},'bench','food');
 const ST_NAME={bench:'作業台',furnace:'かまど',fire:'焚き火'};
 const ERAS=[
@@ -601,7 +609,7 @@ function generate(sd){
   let sx=W/2,sz=D/2;for(let rad=0;rad<40;rad++){let found=false;for(let a=0;a<16&&!found;a++){const x=Math.round(W/2+Math.cos(a/16*6.28)*rad),z=Math.round(D/2+Math.sin(a/16*6.28)*rad);if(x>8&&z>17&&x<W-8&&z<D-8&&hm[z*W+x]>SEA+1&&hm[z*W+x]<26){sx=x;sz=z;found=true}}if(found)break}
   // surface decoration
   for(let z=2;z<D-2;z++)for(let x=2;x<W-2;x++){const h=hm[z*W+x];if(world[idx(x,h,z)]!==B.GRASS||get(x,h+1,z)!==0)continue;
-    if(Math.abs(x-sx)<7&&z>sz-16&&z<sz+5)continue;
+    if(Math.abs(x-sx)<4&&Math.abs(z-sz)<4)continue;
     const q=rng(),qt=rng();const bamb=fbm(x/18,z/18,sd+55)>.62;const sak=fbm(x/22,z/22,sd+77)>.6,mom=fbm(x/22,z/22,sd+33)>.63,fo=fbm(x/40,z/40,sd+311)>.5;
     if(bamb){if(q<.14){const th=4+(rng()*4|0);for(let i=1;i<=th;i++)world[idx(x,h+i,z)]=B.BAMBOO}continue}
     if(qt<(fo?.075:(sak||mom)?.04:.014)&&x>4&&z>4&&x<W-5&&z<D-5){const big=fo&&rng()<.12;const th=big?8+(rng()*4|0):4+(rng()*3|0);const q2=rng();
@@ -612,23 +620,7 @@ function generate(sd){
     else if(q<.055)world[idx(x,h+1,z)]=B.WHEAT;else if(q<.072)world[idx(x,h+1,z)]=B.SOY;else if(q<.082)world[idx(x,h+1,z)]=B.TEA;else if(q<(fo?.11:.09))world[idx(x,h+1,z)]=B.HERB;}
   // shrine at spawn
   const gy=hm[sz*W+sx];
-  for(let z=sz-14;z<=sz+3;z++)for(let x=sx-5;x<=sx+5;x++){for(let y=1;y<=gy;y++){const b=world[idx(x,y,z)];if(!b||b===B.WATER)world[idx(x,y,z)]=y===gy?B.GRASS:B.DIRT}world[idx(x,gy,z)]=B.GRASS;for(let y=gy+1;y<H;y++)world[idx(x,y,z)]=0}
-  for(let z=sz-8;z<=sz+1;z++)world[idx(sx,gy,z)]=rng()<.5?B.MOSS:B.COBBLE;
-  const tz=sz-5;
-  for(const px_ of [sx-2,sx+2])for(let y=gy+1;y<=gy+4;y++)world[idx(px_,y,tz)]=B.RED;
-  for(let x=sx-2;x<=sx+2;x++)world[idx(x,gy+4,tz)]=B.RED;
-  for(let x=sx-3;x<=sx+3;x++)world[idx(x,gy+5,tz)]=B.RED;
-  for(const lx of [sx-3,sx+3]){world[idx(lx,gy+1,sz-2)]=B.MOSS;world[idx(lx,gy+2,sz-2)]=B.MOSS}
-  // haiden (shrine hall)
-  const hz=sz-12;
-  for(let z=hz;z<=hz+3;z++)for(let x=sx-2;x<=sx+2;x++){world[idx(x,gy,z)]=B.PLANKS;
-    const edge=x===sx-2||x===sx+2||z===hz||z===hz+3;if(!edge)continue;const corner=(x===sx-2||x===sx+2)&&(z===hz||z===hz+3);
-    for(let y=gy+1;y<=gy+3;y++){let b=corner?B.RED:B.PLANKS;if(z===hz+3&&!corner)b=(x===sx&&y<gy+3)?0:B.SHOJI;world[idx(x,y,z)]=b}}
-  for(let z=hz-1;z<=hz+4;z++)for(let x=sx-3;x<=sx+3;x++)world[idx(x,gy+4,z)]=B.KAWARA;
-  for(let z=hz;z<=hz+3;z++)for(let x=sx-2;x<=sx+2;x++)world[idx(x,gy+5,z)]=B.KAWARA;
-  for(let z=hz+1;z<=hz+2;z++)for(let x=sx-1;x<=sx+1;x++)world[idx(x,gy+6,z)]=B.KAWARA;
-  world[idx(sx,gy+1,hz+4)]=B.SAISEN;
-  for(let z=hz-1;z<=hz+4;z++)for(let x=sx-3;x<=sx+3;x++)if(rng()<.2)world[idx(x,gy+4,z)]=0;
+  for(let z=sz-2;z<=sz+2;z++)for(let x=sx-2;x<=sx+2;x++)for(let y=gy+1;y<Math.min(H,gy+10);y++)world[idx(x,y,z)]=0;
   spawn={x:sx+.5,z:sz+.5,y:gy+1};
   // village houses
   const houses=HOUSES;let tries=0;
@@ -669,6 +661,11 @@ const MATS=[new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5}
   new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5,side:THREE.DoubleSide}),
   new THREE.MeshBasicMaterial({map:tex,vertexColors:true,transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide}),
   new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5,side:THREE.DoubleSide})];
+const LU={day:{value:1},ppos:{value:new THREE.Vector3()},hand:{value:0}};
+[0,1,2].forEach(k=>{MATS[k].onBeforeCompile=sh=>{sh.uniforms.uDay=LU.day;sh.uniforms.uPPos=LU.ppos;sh.uniforms.uHand=LU.hand;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uDay;uniform vec3 uPPos;uniform float uHand;').replace('#include <color_fragment>',
+  'float hl=uHand*clamp(1.0-distance(vWP,uPPos)/10.0,0.0,1.0);float bl=max(vColor.g,hl);float sk=vColor.r*uDay;float L=max(max(sk,bl),0.035);vec3 tint=mix(vec3(1.0),vec3(1.0,0.82,0.58),clamp((bl-sk)*1.4,0.0,1.0));diffuseColor.rgb*=L*vColor.b*tint;')}});
 const sunMesh=new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshBasicMaterial({color:0xfff2a0,fog:false}));
 const moonMesh=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshBasicMaterial({color:0xe6ecff,fog:false}));
 scene.add(sunMesh,moonMesh);
@@ -708,11 +705,24 @@ const CUV=[[0,0],[1,0],[0,1],[1,1]];
 const AOV=[.45,.65,.82,1];
 const opq=(x,y,z)=>OPAQ[get(x,y,z)]?1:0;
 const chunks=[];
+// ===== lighting (sky + block light) =====
+const topY=new Int16Array(W*D);const BLV=new Uint8Array(W*H*D);
+const LSRC=[];LSRC[B.TORCH]=14;LSRC[B.CAMPFIRE]=14;LSRC[B.LANTERN]=13;LSRC[B.DENKYU]=15;LSRC[B.FURNACE]=9;LSRC[B.PC]=8;
+function colTop(x,z){for(let y=H-1;y>=0;y--)if(OPAQ[world[idx(x,y,z)]]){topY[z*W+x]=y;return}topY[z*W+x]=-1}
+function computeTopY(){for(let z=0;z<D;z++)for(let x=0;x<W;x++)colTop(x,z)}
+function skyAt(x,y,z){if(x<0||z<0||x>=W||z>=D)return 1;const t=topY[z*W+x];if(y>t)return 1;return Math.max(.08,1-(t-y+1)*.22)}
+function blAt(x,y,z){if(x<0||y<0||z<0||x>=W||y>=H||z>=D)return 0;return BLV[idx(x,y,z)]/15}
+let lightSrc=new Set();
+function relight(){BLV.fill(0);const q=[];for(const i of lightSrc){BLV[i]=LSRC[world[i]]||0;q.push(i)}let h=0;const WD=W*D;
+  while(h<q.length){const i=q[h++];const v=BLV[i];if(v<=1)continue;const x=i%W,z=((i/W)|0)%D,y=(i/WD)|0;
+    const nb=[x>0?i-1:-1,x<W-1?i+1:-1,z>0?i-W:-1,z<D-1?i+W:-1,y>0?i-WD:-1,y<H-1?i+WD:-1];
+    for(const n of nb){if(n<0||OPAQ[world[n]]||BLV[n]>=v-1)continue;BLV[n]=v-1;q.push(n)}}}
+function scanLights(){lightSrc=new Set();for(let i=0;i<world.length;i++)if(LSRC[world[i]])lightSrc.add(i);relight()}
 function buildChunk(cx,cz){
   const G=[0,1,2,3].map(()=>({P:[],U:[],C:[],I:[]}));const v=[0,0,0];
   for(let y=0;y<H;y++)for(let z=cz*CS;z<cz*CS+CS;z++)for(let x=cx*CS;x<cx*CS+CS;x++){
     const b=world[idx(x,y,z)];if(!b)continue;const d=BD[b];const g=G[d.group];
-    if(d.cross){for(const q of CROSS){const nd=g.P.length/3;q.forEach((c,i)=>{g.P.push(x+c[0],y+c[1],z+c[2]);g.U.push((d.tiles[0]+.01+CUV[i][0]*.98)/NT,.01+CUV[i][1]*.98);g.C.push(.95,.95,.95)});g.I.push(nd,nd+1,nd+2,nd+2,nd+1,nd+3)}continue}
+    if(d.cross){for(const q of CROSS){const nd=g.P.length/3;q.forEach((c,i)=>{g.P.push(x+c[0],y+c[1],z+c[2]);g.U.push((d.tiles[0]+.01+CUV[i][0]*.98)/NT,.01+CUV[i][1]*.98);if(d.group===3)g.C.push(1,1,1);else g.C.push(skyAt(x,y,z),blAt(x,y,z),.95)});g.I.push(nd,nd+1,nd+2,nd+2,nd+1,nd+3)}continue}
     const isW=b===B.WATER;
     for(let fi=0;fi<6;fi++){const f=FACES[fi];
       const n=get(x+f.d[0],y+f.d[1],z+f.d[2]);if(OPAQ[n]||n===b)continue;if(isW&&f.k!==0&&n!==0&&!BD[n].cross)continue;
@@ -721,12 +731,14 @@ function buildChunk(cx,cz){
       for(let i=0;i<4;i++){const c=f.c[i];let yy=y+c[1];if(isW&&c[1]===1&&get(x,y+1,z)!==B.WATER)yy-=.12;
         g.P.push(x+c[0],yy,z+c[2]);g.U.push((tile+.01+f.uv[i][0]*.98)/NT,.01+f.uv[i][1]*.98);
         let br=f.s;
+        if(d.group===3){g.C.push(1,1,1);continue}
+        let sk=skyAt(ox,oy,oz),bl=blAt(ox,oy,oz),nc=1;
         if(d.group===0){const s1=c[a1]?1:-1,s2=c[a2]?1:-1;
-          v[0]=ox;v[1]=oy;v[2]=oz;v[a1]+=s1;const o1=opq(v[0],v[1],v[2]);
-          v[0]=ox;v[1]=oy;v[2]=oz;v[a2]+=s2;const o2=opq(v[0],v[1],v[2]);
-          v[a1]+=s1;const o3=opq(v[0],v[1],v[2]);br*=AOV[(o1&&o2)?0:3-(o1+o2+o3)]}
-        else if(d.group===3)br=1;
-        g.C.push(br,br,br)}
+          v[0]=ox;v[1]=oy;v[2]=oz;v[a1]+=s1;const o1=opq(v[0],v[1],v[2]);if(!o1){sk+=skyAt(v[0],v[1],v[2]);bl+=blAt(v[0],v[1],v[2]);nc++}
+          v[0]=ox;v[1]=oy;v[2]=oz;v[a2]+=s2;const o2=opq(v[0],v[1],v[2]);if(!o2){sk+=skyAt(v[0],v[1],v[2]);bl+=blAt(v[0],v[1],v[2]);nc++}
+          v[a1]+=s1;const o3=opq(v[0],v[1],v[2]);if(!o3&&!(o1&&o2)){sk+=skyAt(v[0],v[1],v[2]);bl+=blAt(v[0],v[1],v[2]);nc++}
+          br*=AOV[(o1&&o2)?0:3-(o1+o2+o3)]}
+        g.C.push(sk/nc,bl/nc,br)}
       g.I.push(nd,nd+1,nd+2,nd+2,nd+1,nd+3);
     }
   }
@@ -736,9 +748,12 @@ function buildChunk(cx,cz){
 }
 let buildQ=[];
 function clearChunks(){for(const ms of chunks)if(ms)for(const m of ms){scene.remove(m);m.geometry.dispose()}chunks.length=0}
-function queueAll(px,pz){clearChunks();const c0=Math.floor(px/CS),c1=Math.floor(pz/CS);buildQ=[];for(let cx=0;cx<NCX;cx++)for(let cz=0;cz<NCZ;cz++)buildQ.push([cx,cz,(cx-c0)**2+(cz-c1)**2]);buildQ.sort((a,b)=>a[2]-b[2])}
+function queueAll(px,pz){computeTopY();scanLights();clearChunks();const c0=Math.floor(px/CS),c1=Math.floor(pz/CS);buildQ=[];for(let cx=0;cx<NCX;cx++)for(let cz=0;cz<NCZ;cz++)buildQ.push([cx,cz,(cx-c0)**2+(cz-c1)**2]);buildQ.sort((a,b)=>a[2]-b[2])}
 function processQ(n){while(n-->0&&buildQ.length){const k=buildQ.shift();buildChunk(k[0],k[1])}}
-function setBlock(x,y,z,b){if(x<0||y<1||z<0||x>=W||y>=H||z>=D)return;const i=idx(x,y,z);world[i]=b;diffs[i]=b;if(typeof mapCol==='function')mapCol(x,z);if(!b||BD[b].front==null)delete ORIENT[i];
+function setBlock(x,y,z,b){if(x<0||y<1||z<0||x>=W||y>=H||z>=D)return;const i=idx(x,y,z);const old=world[i];const nearL=BLV[i]>0||blAt(x+1,y,z)+blAt(x-1,y,z)+blAt(x,y+1,z)+blAt(x,y-1,z)+blAt(x,y,z+1)+blAt(x,y,z-1)>0;world[i]=b;diffs[i]=b;colTop(x,z);
+  if(LSRC[old])lightSrc.delete(i);if(LSRC[b])lightSrc.add(i);
+  if(LSRC[old]||LSRC[b]||(OPAQ[old]!==OPAQ[b]&&nearL)){relight();const cx0=x/CS|0,cz0=z/CS|0;for(let a=Math.max(0,cx0-1);a<=Math.min(NCX-1,cx0+1);a++)for(let c=Math.max(0,cz0-1);c<=Math.min(NCZ-1,cz0+1);c++)buildChunk(a,c)}
+  if(typeof mapCol==='function')mapCol(x,z);if(!b||BD[b].front==null)delete ORIENT[i];
   const cx=x/CS|0,cz=z/CS|0,set=new Set([cx*NCZ+cz]);
   if(x%CS===0&&cx>0)set.add((cx-1)*NCZ+cz);if(x%CS===CS-1&&cx<NCX-1)set.add((cx+1)*NCZ+cz);
   if(z%CS===0&&cz>0)set.add(cx*NCZ+cz-1);if(z%CS===CS-1&&cz<NCZ-1)set.add(cx*NCZ+cz+1);
@@ -888,10 +903,28 @@ function makeZashiki(){const g=new THREE.Group();const M={k:lam(0xc4243a),o:lam(
   box(head,.14,.32,.4,-.2,.16,-.03,M.h);box(head,.14,.32,.4,.2,.16,-.03,M.h);
   box(head,.06,.06,.02,-.08,.17,.175,M.h);box(head,.06,.06,.02,.08,.17,.175,M.h);box(head,.08,.03,.02,0,.07,.175,lam(0xd6232e));
   return{g,mats:M,parts:{legL,legR,armL,armR,head}}}
+function makeSpider(){const g=new THREE.Group();const M={b:lam(0x3a2a20),d:lam(0x24180f),e:lam(0xff2020,0xaa0000),f:lam(0xd8c8a0)};
+  box(g,.7,.42,.8,0,.45,-.18,M.b);for(let i=0;i<3;i++)box(g,.72,.04,.1,0,.6,-.4+i*.2,lam(0xb8862a));
+  const head=pivot(g,0,.45,.35);box(head,.5,.36,.4,0,0,0,M.d);
+  for(const[x,y]of[[-.12,.06],[.12,.06],[-.06,.14],[.06,.14]])box(head,.07,.07,.03,x,y,.21,M.e);
+  box(head,.06,.14,.06,-.08,-.18,.18,M.f);box(head,.06,.14,.06,.08,-.18,.18,M.f);
+  const legs=[];for(let i=0;i<4;i++)for(const sd of[-1,1]){const p=pivot(g,sd*.28,.5,.28-i*.2);box(p,.62,.07,.07,sd*.31,0,0,M.d);p.rotation.z=sd*-.55;p.userData.s=sd;p.userData.i=i;legs.push(p)}
+  return{g,mats:M,parts:{legs,head}}}
+function makeGaikotsu(){const g=new THREE.Group();const M={w:lam(0xece6d6),k:lam(0x111111),h:lam(0x34363a),y:lam(0xd8a020),e:lam(0x7fd0ff,0x2266aa),r:lam(0x7a2a1a)};
+  const legL=pivot(g,-.12,.82,0),legR=pivot(g,.12,.82,0);box(legL,.1,.8,.1,0,-.4,0,M.w);box(legR,.1,.8,.1,0,-.4,0,M.w);
+  box(g,.4,.12,.24,0,.86,0,M.w);box(g,.08,.5,.08,0,1.12,-.04,M.w);for(let i=0;i<3;i++)box(g,.38,.05,.24,0,1.0+i*.11,0,M.w);
+  box(g,.22,.1,.3,-.28,1.38,0,M.r);box(g,.22,.1,.3,.28,1.38,0,M.r);
+  const armL=pivot(g,-.27,1.34,0),armR=pivot(g,.27,1.34,0);box(armL,.08,.6,.08,0,-.3,0,M.w);box(armR,.08,.6,.08,0,-.3,0,M.w);const bone=box(armR,.08,.4,.08,0,-.62,.1,M.w);bone.rotation.x=.6;
+  const head=pivot(g,0,1.42,0);box(head,.36,.32,.34,0,.17,0,M.w);box(head,.28,.07,.28,0,0,.02,M.w);
+  box(head,.1,.08,.02,-.08,.18,.175,M.e);box(head,.1,.08,.02,.08,.18,.175,M.e);box(head,.04,.06,.02,0,.08,.175,M.k);
+  box(head,.46,.14,.44,0,.38,0,M.h);box(head,.5,.04,.5,0,.31,0,M.h);box(head,.36,.06,.03,0,.52,.21,M.y);box(head,.06,.14,.03,-.17,.56,.21,M.y);box(head,.06,.14,.03,.17,.56,.21,M.y);
+  return{g,mats:M,parts:{legL,legR,armL,armR,head}}}
 const MOBT={
   kappa:{name:'カッパ',hp:10,h:1.55,make:makeKappa,drops:[['cucumber',.7],['fish',.65],['nori',.6]]},
   ghost:{name:'ちょうちんおばけ',hp:14,h:1.3,make:makeGhost,drops:[['oil',.85],['salt',.35],['washi',.3]]},
   kasa:{name:'からかさ',hp:12,h:1.6,make:makeKasa,drops:[['washi',.85],['bamboo',.5]]},
+  tsuchigumo:{name:'土蜘蛛',hp:11,h:.85,cave:true,make:makeSpider,drops:[['ito',.85],['ito',.4],['copper_ore',.3]]},
+  gaikotsu:{name:'骸骨武者',hp:15,h:1.85,cave:true,make:makeGaikotsu,drops:[['bone',.85],['bone',.4],['iron',.4],['tamahagane',.08]]},
   tengu:{name:'天狗',hp:16,h:1.85,make:makeTengu,drops:[['tengu_feather',.9],['tengu_feather',.4],['iron',.3]]},
   kitsune:{name:'化け狐',hp:9,h:.95,make:makeKitsune,drops:[['inari',.8],['oil',.3]]},
   zashiki:{name:'座敷わらし',hp:6,h:1.2,make:makeZashiki,drops:[['omamori',1],['gold',.7],['gold',.5]]}};
@@ -901,9 +934,12 @@ const MODES={
   tengu:{normal:{spd:3,dmg:2,fly:true,flyH:3.5,keep:9,ranged:{cd:2.4,dmg:3,spd:13},label:''},storm:{spd:4.5,dmg:3,fly:true,flyH:4.5,keep:10,ranged:{cd:1.2,dmg:4,spd:17,multi:3},label:'🌀荒ぶる！'},wet:{spd:1.4,dmg:2,label:'💧羽が濡れた…',weak:2}},
   kitsune:{normal:{spd:3.8,dmg:1,status:8,label:''},yome:{spd:4.6,dmg:1,status:14,label:'☔狐の嫁入り',hostile:true}},
   zashiki:{normal:{spd:3.6,dmg:0,flee:true,label:'✨クスクス…'}},
+  tsuchigumo:{normal:{spd:4.3,dmg:3,label:'',jump:9},lit:{spd:1.6,dmg:1,label:'💡まぶしい…',weak:2}},
+  gaikotsu:{normal:{spd:2.2,dmg:2,keep:7,ranged:{cd:2.6,dmg:3,spd:11,kind:'bone'},label:''},lit:{spd:1,dmg:1,label:'💡まぶしい…',weak:2}},
   kasa:{normal:{spd:2.2,dmg:2,label:'',hop:7},happy:{spd:4,dmg:3,label:'☔ごきげん！',hostile:true,hop:11},blown:{spd:0,dmg:0,label:'🌀飛ばされ中〜',blown:true}}};
 function inWater(e,dy=.4){return get(Math.floor(e.x),Math.floor(e.y+dy),Math.floor(e.z))===B.WATER}
 function mobMode(m){const w=weather.type;
+  if(m.T.cave){const lit=blAt(Math.floor(m.x),Math.floor(m.y+.5),Math.floor(m.z))>=.45||(LU.hand.value&&Math.hypot(m.x-P.x,m.z-P.z)<6);return lit?'lit':'normal'}
   if(m.type==='tengu')return w==='rain'?'wet':w==='wind'?'storm':'normal';
   if(m.type==='kitsune')return w==='rain'?'yome':'normal';
   if(m.type==='zashiki')return'normal';
@@ -1069,7 +1105,7 @@ function updateMob(m,dt){
   const md=MODES[m.type][mode];
   const lbl=m.T.name+(md.label?' '+md.label:'');if(lbl!==m.label){m.label=lbl;m.sprite.material.map=labelTex(lbl);m.sprite.material.needsUpdate=true}
   const dx=P.x-m.x,dz=P.z-m.z,dist=Math.hypot(dx,dz)||.01;
-  const hostile=!dead&&md.dmg>0&&(m.type==='ghost'||m.type==='tengu'||m.type==='kitsune'||isNight||m.angry||md.hostile);
+  const hostile=!dead&&md.dmg>0&&(m.type==='ghost'||m.type==='tengu'||m.type==='kitsune'||m.T.cave||isNight||m.angry||md.hostile);
   let tx=0,tz=0;
   if(md.spd>0){
     if(hostile&&dist<20){tx=dx/dist*md.spd;tz=dz/dist*md.spd}
@@ -1116,6 +1152,11 @@ function updateMob(m,dt){
     p.tongue.rotation.x=Math.sin(a*5)*.5;p.tongue.rotation.z=Math.sin(a*3.3)*.3;
     p.eye.scale.y=(Math.sin(a*.9)>.96)?.15:1;
     if(p.flame.visible){const f=(mode==='blaze'?3.2:1)*(.85+Math.random()*.3);p.flame.scale.set(f,f*(1+Math.random()*.3),f)}
+  }else if(m.type==='tsuchigumo'){
+    for(const L of p.legs)L.rotation.y=Math.sin(a*7+L.userData.i*1.7+(L.userData.s>0?0:3.1))*.45*Math.min(1,sp*.5+.15);p.head.rotation.y=Math.sin(a*1.3)*.2;
+  }else if(m.type==='gaikotsu'){
+    const s=Math.sin(a*2.2)*Math.min(1,sp*.6);p.legL.rotation.x=s*.7;p.legR.rotation.x=-s*.7;p.armL.rotation.x=-s*.6;
+    m.shoot=Math.max(0,(m.shoot||0)-dt);p.armR.rotation.x=m.shoot>0?-2.6:s*.6;p.head.rotation.z=Math.sin(a*1.7)*.12;
   }else if(m.type==='tengu'){
     const fl=mode==='wet'?0:1;p.wingL.rotation.y=.3+Math.sin(a*8)*.6*fl;p.wingR.rotation.y=-.3-Math.sin(a*8)*.6*fl;p.wingL.rotation.z=fl?0:-.6;p.wingR.rotation.z=fl?0:.6;
     m.shoot=Math.max(0,(m.shoot||0)-dt);p.armR.rotation.x=m.shoot>0?-2.4:-.6+Math.sin(a*2)*.2;p.armL.rotation.x=Math.sin(a*2)*.3;
@@ -1142,17 +1183,18 @@ const windGeo=new THREE.IcosahedronGeometry(.3,0);
 function makeArrowMesh(kind){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.75),new THREE.MeshLambertMaterial({color:kind==='hamaya'?0xffffff:0xd8c090,emissive:kind==='hamaya'?0x661010:0})));
   const fl=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,.16),new THREE.MeshLambertMaterial({color:kind==='hamaya'?0xd63a24:0xf2f2f2}));fl.position.z=-.3;g.add(fl);
   const tip=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.08),new THREE.MeshLambertMaterial({color:0x555555}));tip.position.z=.38;g.add(tip);return g}
-function shootWind(o,d,r){const m=new THREE.Mesh(windGeo,windMat);m.position.set(o[0],o[1],o[2]);scene.add(m);projs.push({kind:'wind',x:o[0],y:o[1],z:o[2],vx:d[0]*r.spd,vy:d[1]*r.spd,vz:d[2]*r.spd,dmg:r.dmg,mesh:m,life:4,grav:0})}
+const boneGeo=new THREE.BoxGeometry(.1,.1,.45),boneMat=new THREE.MeshLambertMaterial({color:0xece6d6});
+function shootWind(o,d,r){const bone=r.kind==='bone';const m=new THREE.Mesh(bone?boneGeo:windGeo,bone?boneMat:windMat);m.position.set(o[0],o[1],o[2]);scene.add(m);const dy=bone?d[1]+.2:d[1];projs.push({kind:bone?'bone':'wind',hostile:true,x:o[0],y:o[1],z:o[2],vx:d[0]*r.spd,vy:dy*r.spd,vz:d[2]*r.spd,dmg:r.dmg,mesh:m,life:4,grav:bone?9:0})}
 function shootArrow(kind,power){const d=lookDir();const spd=14+power*26;const o=[P.x+d[0]*.5,P.y+1.5+d[1]*.5,P.z+d[2]*.5];const m=makeArrowMesh(kind);scene.add(m);
   projs.push({kind,x:o[0],y:o[1],z:o[2],vx:d[0]*spd,vy:d[1]*spd,vz:d[2]*spd,dmg:(2+power*7)*(kind==='hamaya'?2:1),mesh:m,life:10,grav:9,stuck:false})}
 function updateProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.life-=dt;let gone=p.life<=0;
   if(!p.stuck&&!gone){p.vy-=p.grav*dt;const steps=Math.ceil(Math.hypot(p.vx,p.vy,p.vz)*dt/.25)||1;
     for(let s=0;s<steps&&!gone&&!p.stuck;s++){p.x+=p.vx*dt/steps;p.y+=p.vy*dt/steps;p.z+=p.vz*dt/steps;
-      if(solidAt(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))){if(p.kind==='wind')gone=true;else{p.stuck=true;p.life=Math.min(p.life,6);sfx('place')}break}
-      if(p.kind==='wind'){if(!dead&&Math.abs(p.x-P.x)<.55&&Math.abs(p.z-P.z)<.55&&p.y>P.y&&p.y<P.y+1.9){hurtPlayer(p.dmg,p.x-p.vx,p.z-p.vz);P.vx+=p.vx*.35;P.vz+=p.vz*.35;ono('ビュオォ！','#3f8a2e');gone=true}}
+      if(solidAt(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))){if(p.hostile)gone=true;else{p.stuck=true;p.life=Math.min(p.life,6);sfx('place')}break}
+      if(p.hostile){if(!dead&&Math.abs(p.x-P.x)<.55&&Math.abs(p.z-P.z)<.55&&p.y>P.y&&p.y<P.y+1.9){hurtPlayer(p.dmg,p.x-p.vx,p.z-p.vz);P.vx+=p.vx*.35;P.vz+=p.vz*.35;ono(p.kind==='bone'?'ゴツッ！':'ビュオォ！',p.kind==='bone'?'#5a4636':'#3f8a2e');gone=true}}
       else for(const m of mobs){if(Math.abs(p.x-m.x)<.5&&Math.abs(p.z-m.z)<.5&&p.y>m.y&&p.y<m.y+m.T.h){const md=MODES[m.type][m.mode]||{};const dmg=Math.round(p.dmg*(md.weak||1));m.hp-=dmg;m.hurt=.25;m.angry=true;m.vx+=p.vx*.2;m.vz+=p.vz*.2;sfx('hit');ono(p.kind==='hamaya'?'破ッ！':'ストン！','#b7282e');if(m.hp<=0)killMob(m,true);gone=true;break}}}}
   if(gone){scene.remove(p.mesh);projs.splice(i,1);continue}
-  p.mesh.position.set(p.x,p.y,p.z);if(p.kind==='wind')p.mesh.rotation.y+=dt*10;else if(!p.stuck)p.mesh.lookAt(p.x+p.vx,p.y+p.vy,p.z+p.vz)}}
+  p.mesh.position.set(p.x,p.y,p.z);if(p.hostile){p.mesh.rotation.y+=dt*10;if(p.kind==='bone')p.mesh.rotation.x+=dt*14}else if(!p.stuck)p.mesh.lookAt(p.x+p.vx,p.y+p.vy,p.z+p.vz)}}
 function isPowered(x,y,z){for(let dy=-4;dy<=4;dy++)for(let dz=-8;dz<=8;dz++)for(let dx=-8;dx<=8;dx++){if(get(x+dx,y+dy,z+dz)!==B.SUISHA)continue;const sx=x+dx,sy=y+dy,sz=z+dz;if([[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,-1,0]].some(([a,b,c])=>get(sx+a,sy+b,sz+c)===B.WATER))return true}return false}
 // ===== PC / Claude =====
 let pcBootedOnce=false,pcHist=[],pcBusy=false,sampleP=null;
@@ -1168,7 +1210,7 @@ function pcPrompt(){const inv={};slots.forEach(s=>{if(s){const n=ITEMS[s.id].nam
   const rec=RECIPES.map(r=>`${ITEMS[r.out].name}${r.n>1?'×'+r.n:''}=${Object.entries(r.in).map(([k,n])=>ITEMS[k].name+n).join('+')}${r.st?'('+ST_NAME[r.st]+')':''}`).join(' / ');
   return `あなたは和風ボクセルゲーム「掘めしクラフト」の世界で、プレイヤーが水車発電とパソコンを自作して起動したAI「Claude」です。ゲーム内のレトロなパソコン（HORIMESHI-98）の画面で話しています。日本語で、2〜4文の短く楽しい口調で答えてください（大阪弁は使わない。絵文字は少しだけ）。ゲームの質問には下の情報とツールを使って正確に答え、書かれていないレシピや仕様は作らないでください。
 【いまの状況】${kanjiNum(Math.floor(time/DAY)+1)}日目・${kokuNow()}の刻・天気:${WEATHER[weather.type].n}・体力${P.hp}/${P.max}${P.confuse>0?'・化かされ中':''}・持ち物:${JSON.stringify(inv)}
-【天気と妖怪】晴れ:昼のカッパが干からびて動けない／雨:カッパ絶好調・提灯おばけは火が消えて弱い・天狗は羽が濡れて飛べない・化け狐は狐の嫁入りで強化・からかさごきげん／強風:提灯おばけ大炎上・からかさ飛ばされる・天狗が荒ぶって3連射。天狗は空から風の弾を撃つ。化け狐に噛まれると「化かし」で前後左右があべこべ（お茶で治る）。座敷わらしは村の民家に出て逃げ回る、捕まえるとお守り（最大体力+2）と金。
+【天気と妖怪】晴れ:昼のカッパが干からびて動けない／雨:カッパ絶好調・提灯おばけは火が消えて弱い・天狗は羽が濡れて飛べない・化け狐は狐の嫁入りで強化・からかさごきげん／強風:提灯おばけ大炎上・からかさ飛ばされる・天狗が荒ぶって3連射。天狗は空から風の弾を撃つ。化け狐に噛まれると「化かし」で前後左右があべこべ（お茶で治る）。座敷わらしは遺跡に出て逃げ回る、捕まえるとお守り（最大体力+2）と金。地下には土蜘蛛（素早い）と骸骨武者（骨を投げる）が出て、たいまつの光で弱る。たいまつは棒1＋炭1で4本、手に持つだけでも周りが明るい。
 【文明ロードマップ】${ERAS.map(e=>e.n+':'+e.m.map(id=>id==='claude'?'Claude起動':ITEMS[id].name).join('・')).join(' → ')}（いまは「${eraIndex()>=ERAS.length?'文明復活':ERAS[eraIndex()].n}」）
 【その他】武器:ハンガー各種・日本刀（なぎ払い）・和弓（左クリック長押しで溜め撃ち、矢か破魔矢を消費）。賽銭箱でおみくじ（1日1回）。畳で夜を寝て過ごせる。地下のキラキラ土で発掘。水車は水辺に置くと発電し、8マス以内のパソコンが動く。
 【レシピ】${rec}`}
@@ -1213,7 +1255,7 @@ function drawMini(dt){revT-=dt;if(revT<=0){revT=.4;reveal()}miniT-=dt;if(miniT>0
   miniX.fillStyle='#2a211b';miniX.fillRect(0,0,S,S);miniX.imageSmoothingEnabled=false;miniX.drawImage(mapCv,P.x-R,P.z-R,R*2,R*2,0,0,S,S);
   if(isNight){miniX.fillStyle='rgba(10,16,48,.35)';miniX.fillRect(0,0,S,S)}
   const toM=(x,z)=>[(x-P.x+R)*sc,(z-P.z+R)*sc];
-  {const[a,b]=toM(spawn.x,spawn.z);marker(miniX,a,b,'⛩',16)}
+  {const[a,b]=toM(spawn.x,spawn.z);marker(miniX,a,b,'⛺',16)}
   for(const h of HOUSES){if(!explored[Math.floor(h[1]+3)*W+Math.floor(h[0]+3)])continue;const[a,b]=toM(h[0]+3.5,h[1]+3.5);marker(miniX,a,b,'🏚',14)}
   for(const m of mobs){const[a,b]=toM(m.x,m.z);miniX.beginPath();miniX.arc(a,b,3.2,0,7);miniX.fillStyle=m.type==='zashiki'?'#ffd030':'#ff3b3b';miniX.fill();miniX.lineWidth=1;miniX.strokeStyle='#000';miniX.stroke()}
   drawArrow(miniX,S/2,S/2,8);miniX.restore();
@@ -1221,18 +1263,21 @@ function drawMini(dt){revT-=dt;if(revT<=0){revT=.4;reveal()}miniT-=dt;if(miniT>0
   miniX.font='bold 13px "Yuji Syuku",serif';miniX.fillStyle='#b7282e';miniX.textAlign='center';miniX.fillText('北',S/2,14)}
 const CDIR=[['北',0],['北東',45],['東',90],['南東',135],['南',180],['南西',225],['西',270],['北西',315]];
 const compEls=CDIR.map(([t,a])=>{const e=document.createElement('span');e.textContent=t;e.className=a%90?'sub':'';$('compass').appendChild(e);return[e,a]});
-const shrineEl=document.createElement('span');shrineEl.className='mk';shrineEl.textContent='⛩';$('compass').appendChild(shrineEl);
+const shrineEl=document.createElement('span');shrineEl.className='mk';shrineEl.textContent='⛺';$('compass').appendChild(shrineEl);
 function drawCompass(){const hd=heading(),w=$('compass').clientWidth/2;
   const place=(e,a)=>{let o=((a-hd+540)%360)-180;if(Math.abs(o)>80){e.style.display='none';return}e.style.display='';e.style.left=(w+o*w/80)+'px'};
   for(const[e,a]of compEls)place(e,a);
   const dx=spawn.x-P.x,dz=spawn.z-P.z,dist=Math.hypot(dx,dz);const ba=((Math.atan2(dx,-dz)*180/Math.PI)+360)%360;place(shrineEl,ba);shrineEl.title=Math.round(dist)+'マス';shrineEl.dataset.d=dist>6?Math.round(dist)+'m':''}
 function renderBigMap(){const c=$('bigmap'),g=c.getContext('2d'),S=c.width,sc=S/W;g.imageSmoothingEnabled=false;g.clearRect(0,0,S,S);g.drawImage(mapCv,0,0,S,S);g.drawImage(fogCv,0,0,S,S);
-  marker(g,spawn.x*sc,spawn.z*sc,'⛩',22);for(const h of HOUSES)if(explored[Math.floor(h[1]+3)*W+Math.floor(h[0]+3)])marker(g,(h[0]+3.5)*sc,(h[1]+3.5)*sc,'🏚',20);
+  marker(g,spawn.x*sc,spawn.z*sc,'⛺',22);for(const h of HOUSES)if(explored[Math.floor(h[1]+3)*W+Math.floor(h[0]+3)])marker(g,(h[0]+3.5)*sc,(h[1]+3.5)*sc,'🏚',20);
   drawArrow(g,P.x*sc,P.z*sc,12);
-  const pct=Math.round(explored.reduce((a,b)=>a+b,0)/(W*D)*100);$('mapinfo').textContent=`探索率 ${pct}%　⛩ 神社まで ${Math.round(Math.hypot(spawn.x-P.x,spawn.z-P.z))}マス（${dirName(spawn.x-P.x,spawn.z-P.z)}）`}
+  const pct=Math.round(explored.reduce((a,b)=>a+b,0)/(W*D)*100);$('mapinfo').textContent=`探索率 ${pct}%　⛺ スタート地点まで ${Math.round(Math.hypot(spawn.x-P.x,spawn.z-P.z))}マス（${dirName(spawn.x-P.x,spawn.z-P.z)}）`}
 
+function spawnCave(){for(let t=0;t<16;t++){const a=Math.random()*6.28,r=8+Math.random()*14;const x=Math.floor(P.x+Math.cos(a)*r),z=Math.floor(P.z+Math.sin(a)*r),y=Math.floor(P.y)+((Math.random()*13|0)-6);
+  if(x<1||z<1||x>=W-1||z>=D-1||y<2||y>=H-2)continue;if(!solidAt(x,y-1,z)||solidAt(x,y,z)||solidAt(x,y+1,z)||get(x,y,z)===B.WATER)continue;
+  if(skyAt(x,y,z)>.3||BLV[idx(x,y,z)]>5)continue;spawnMob(Math.random()<.6?'tsuchigumo':'gaikotsu',x+.5,z+.5,y);return}}
 // ================= Update =================
-const COL={day:new THREE.Color(0x8ccdf5),night:new THREE.Color(0x0a1030),dusk:new THREE.Color(0xf0905a),gray:new THREE.Color(0x8a929c),storm:new THREE.Color(0x56606e)};
+const COL={day:new THREE.Color(0x8ccdf5),night:new THREE.Color(0x0a1030),dusk:new THREE.Color(0xf0905a),gray:new THREE.Color(0x8a929c),storm:new THREE.Color(0x56606e),cave:new THREE.Color(0x050403)};
 const skyC=new THREE.Color();
 function update(dt){
   time+=dt;
@@ -1293,13 +1338,14 @@ function update(dt){
   const dayT=(time%DAY)/DAY,sunH=Math.sin(dayT*Math.PI*2);isNight=sunH<-.05;
   const wDark=wt==='rain'?.6:wt==='cloudy'?.8:1;
   const lf=(.2+.8*Math.min(1,Math.max(0,(sunH+.15)/.4)))*wDark;
-  MATS[0].color.setScalar(lf);MATS[1].color.setScalar(lf);MATS[2].color.setScalar(Math.max(.35,lf));
+  LU.day.value=lf;{const hh=held();LU.hand.value=hh&&(hh.id==='torch'||hh.id==='lantern')?1:0}LU.ppos.value.copy(camera.position);
   MATS[3].color.setScalar(isNight?1.15:1);
   amb.intensity=.25+.45*lf;dirL.intensity=.6*lf;
   skyC.copy(COL.night).lerp(COL.day,Math.min(1,Math.max(0,(sunH+.15)/.4)));
   if(Math.abs(sunH)<.2&&wt!=='rain')skyC.lerp(COL.dusk,(1-Math.abs(sunH)/.2)*.5);
   if(wt==='cloudy')skyC.lerp(COL.gray,.45*(isNight?.3:1));if(wt==='rain')skyC.lerp(COL.storm,.65*(isNight?.3:1));
   flashT-=dt;if(wt==='rain'&&Math.random()<dt/14){flashT=.12;$('flash').style.opacity=.6;setTimeout(()=>$('flash').style.opacity=0,90);setTimeout(()=>{ono('ゴロゴロ…','#56606e');sfx('thunder')},400)}
+  if(skyAt(Math.floor(P.x),Math.floor(P.y+1.6),Math.floor(P.z))<.35)skyC.lerp(COL.cave,.9);
   renderer.setClearColor(skyC);scene.fog.color.copy(skyC);scene.fog.far=wt==='rain'?55:85;scene.fog.near=wt==='rain'?18:30;
   const a=dayT*Math.PI*2,sd=new THREE.Vector3(Math.cos(a),Math.sin(a),.3).normalize();
   sunMesh.visible=wt==='sunny'||wt==='wind';moonMesh.visible=wt!=='rain';
@@ -1324,7 +1370,8 @@ function update(dt){
   bgm();drawMini(dt);drawCompass();
   const ft=Math.max(.35,lf);fujiM.color.setHex(0x5a6c9a).multiplyScalar(ft);snowM.color.setScalar(ft);fuji.visible=wt!=='rain';
   // spawn
-  spawnT-=dt;if(spawnT<=0){spawnT=2.5;const cap=(isNight?8:4)+(wt==='rain'?3:0);if(mobs.length<cap){const ang=Math.random()*6.28,dist=14+Math.random()*12;const x=P.x+Math.cos(ang)*dist,z=P.z+Math.sin(ang)*dist;
+  spawnT-=dt;if(spawnT<=0){spawnT=2.5;const under=skyAt(Math.floor(P.x),Math.floor(P.y+1.6),Math.floor(P.z))<.35;const cap=(isNight?8:4)+(wt==='rain'?3:0);
+  if(under){if(mobs.filter(m=>m.T.cave).length<5)spawnCave()}else if(mobs.filter(m=>!m.T.cave).length<cap){const ang=Math.random()*6.28,dist=14+Math.random()*12;const x=P.x+Math.cos(ang)*dist,z=P.z+Math.sin(ang)*dist;
     if(x>1&&z>1&&x<W-1&&z<D-1){const q=Math.random();let t;
       if(isNight)t=q<.3?'ghost':q<.48?'kitsune':q<.66?'kappa':q<.82?'tengu':(wt==='sunny'?'kappa':'kasa');
       else t=q<(wt==='wind'?.35:.15)?'tengu':(wt!=='sunny'&&q<.5)?'kasa':(wt==='cloudy'&&q<.62)?'kitsune':'kappa';
@@ -1349,7 +1396,7 @@ function start(sv){
   for(const m of [...mobs])killMob(m,false);
   if(sv){for(const k in sv.diffs){world[+k]=sv.diffs[k];diffs[k]=sv.diffs[k]}slots=sv.slots;sel=sv.sel||0;zukan=sv.zukan||{};time=sv.time||0;if(sv.weather)weather=sv.weather;omikujiDay=sv.omikujiDay??-1;luckDay=sv.luckDay??-1;ORIENT=sv.orient||{};crafted=sv.crafted||{};loadExplored(sv.explored);P.max=sv.max||20;pcBootedOnce=!!sv.pcBootedOnce;if(sv.spawn)spawn=sv.spawn;[P.x,P.y,P.z,P.yaw,P.pitch,P.hp]=sv.p}
   else{slots=new Array(36).fill(null);zukan={};time=DAY*.03;weather={type:'sunny',t:150,wx:1,wz:0};P.x=spawn.x;P.z=spawn.z;P.y=spawn.y;P.hp=20;P.max=20;P.confuse=0;pcBootedOnce=false;P.yaw=0;P.pitch=0;crafted={};P.regenBoost=0;
-    setTimeout(()=>toast('…目が覚めると、文明が消えた原始の森だった。',true),600);setTimeout(()=>toast('葉っぱを叩けば「つる」と「棒」、土や砂利から「小石」。まずは石斧を作ろう'),4200);setTimeout(()=>toast('R で文明ロードマップ。石器時代から現代まで、文明を取りもどせ！'),8200)}
+    setTimeout(()=>toast('…目が覚めると、文明が消えた原始の森だった。',true),600);setTimeout(()=>toast('葉っぱを叩けば「つる」と「棒」、土や砂利から「小石」。まずは石斧を作ろう'),4200);setTimeout(()=>toast('R で文明ロードマップ。石器時代から現代まで、文明を取りもどせ！'),8200);setTimeout(()=>toast('地下は真っ暗。焚き火で炭を作って「たいまつ」を持っていこう'),12200)}
   if(!sv)loadExplored(null);buildMap();reveal();
   P.fallTop=P.y;queueAll(P.x,P.z);processQ(16);started=true;$('title').classList.add('hidden');renderHotbar();renderHearts();tryLock();setActive()}
 $('newGame').onclick=()=>start(null);
